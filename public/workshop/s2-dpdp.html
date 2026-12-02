@@ -29,6 +29,11 @@ p{margin:0 0 12px;max-width:68ch}
 .wrap{max-width:1240px;margin:0 auto}
 .lede{color:var(--mute);font-size:17px;margin-bottom:22px}
 .top{background:var(--cob);color:#fff}
+.top a.back{display:inline-block;color:#fff;font-weight:600;text-decoration:none;margin-bottom:14px;opacity:.9}
+.top a.back:hover{opacity:1;text-decoration:underline}
+.snav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+.snav a{color:var(--cobt);text-decoration:none}
+.snav a:hover{text-decoration:underline}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
 .top p{color:#dfe6ff;font-size:17px}
 .figs{display:flex;flex-wrap:wrap;gap:16px 20px;margin-top:26px}
@@ -205,6 +210,7 @@ textarea:focus-visible{outline:3px solid var(--cobt);outline-offset:1px}
 <header class="band top">
   <div class="wrap">
     <div>
+      <a class="back" href="/workshop/">← All sessions</a>
       <h1>Consent and Data Protection in the Urban MIS</h1>
       <p style="margin-top:14px">How we will seek consent and what data we will collect, in line with the Digital Personal Data Protection Act, 2023.</p>
       <p style="margin-top:8px;font-size:15px;opacity:.85">Session 2 · Urban MIS Workshop · 3 December 2026</p>
@@ -412,6 +418,8 @@ textarea:focus-visible{outline:3px solid var(--cobt);outline-offset:1px}
   </div>
   <ol class="legal" id="lq"></ol>
 </div></section>
+
+<section class="band"><div class="wrap"><nav class="snav" aria-label="Sessions"><a href="/workshop/session.html#s1">← Opening</a><a href="/workshop/">All sessions</a><a href="/workshop/session.html#s3">One instance or multiple instances →</a></nav></div></section>
 
 <footer class="band"><div class="wrap">Bangalore Urban Programme, Azim Premji Foundation. Prepared for the Urban MIS Workshop, Indian Heritage Academy, Koramangala, 3–4 December 2026. Field counts are taken from the form definitions on the Chennai production site and the Janadhikara test site.</div></footer>
 

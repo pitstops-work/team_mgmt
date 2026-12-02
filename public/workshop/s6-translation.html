@@ -190,10 +190,18 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dlg select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
 .sumtext{white-space:pre-wrap;font-size:.92rem;max-width:75ch}
 @media (max-width:600px){.brand span{display:none}.me{padding:2px 0 0;font-size:.74rem}.me button{padding:3px 8px;font-size:.74rem}}
+/* page navigation: previous / next tab, and previous / next session */
+.pnav{display:flex;flex-direction:column;gap:10px;margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+.pnav .row2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pnav a{font-weight:600;text-decoration:none;color:var(--navy)}
+.pnav a:hover{text-decoration:underline}
+.pnav .tabn a{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.pnav .sesn{font-size:.86rem}
+.pnav .sesn a{color:var(--muted)}
 </style>
 
 <div class="bar"><div class="bar-in">
-  <div class="brand-row"><div class="brand"><b>Translation: the languages of the urban MIS</b><span>Urban MIS workshop · Session 6 · Proposed for discussion</span></div><a class="back" href="/workshop/">All sessions</a></div>
+  <div class="brand-row"><div class="brand"><b>Translation: the languages of the urban MIS</b><span>Urban MIS workshop · Session 6 · Proposed for discussion</span></div><a class="back" href="/workshop/">← All sessions</a></div>
 </div><div class="rule"></div><div class="bar-in" style="padding-block:0">
   <nav class="tabs" id="tabs" aria-label="Sections">
     <a href="#slides">Slides</a><a href="#map">Language map</a><a href="#tryit">Try it</a><a href="#proposals">Proposals</a><a href="#who">Who does what</a><a href="#decisions">To decide</a><a href="#city">Your city</a><a href="#responses">Responses</a>
@@ -392,6 +400,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
 </section>
 
+<nav class="pnav" id="pnav" aria-label="Page navigation"></nav>
 </div>
 
 <dialog id="dreg"><form class="dlg" id="freg" novalidate>
@@ -832,6 +841,23 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   refresh();
 })();
 
+</script>
+<script>
+/* Page navigation: previous / next tab at the foot of every tab, and previous / next session. */
+(function(){
+  var SES=[['/workshop/session.html#s5','Standard questionnaires'],['/workshop/session.html#d1','Day 1 summary and record of decisions']];
+  var tabs=[].slice.call(document.querySelectorAll('#tabs a')).map(function(a){return [a.getAttribute('href').slice(1),a.textContent]});
+  var nav=document.getElementById('pnav');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function draw(){
+    var h=(location.hash||'').slice(1), i=0;
+    tabs.forEach(function(t,k){if(t[0]===h)i=k});
+    var p=tabs[i-1], n=tabs[i+1];
+    nav.innerHTML='<div class="row2 tabn">'+(p?'<a href="#'+p[0]+'">← '+esc(p[1])+'</a>':'<span></span>')+(n?'<a href="#'+n[0]+'">'+esc(n[1])+' →</a>':'<span></span>')+'</div>'+
+      '<div class="row2 sesn"><a href="'+SES[0][0]+'">← '+esc(SES[0][1])+'</a><a href="/workshop/">All sessions</a><a href="'+SES[1][0]+'">'+esc(SES[1][1])+' →</a></div>';
+  }
+  window.addEventListener('hashchange',draw); draw();
+})();
 </script>
 </body>
 </html>
