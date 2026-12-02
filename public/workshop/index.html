@@ -7,33 +7,153 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>window.WS_CFG={api:"/api/workshop",session:"register"};</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e17);--ink:light-dark(#0d1020,#e8ebf5);--mute:light-dark(#5b6275,#9aa3b5);--rule:light-dark(#d7dbe6,#262d45);--cob:#1240e0;--cobt:light-dark(#1240e0,#7d97ff);--card:light-dark(#ffffff,#10152a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e17);--ink:light-dark(#0d1020,#e8ebf5);--mute:light-dark(#5b6275,#9aa3b5);--rule:light-dark(#d7dbe6,#262d45);--pale:light-dark(#eef2ff,#131a33);--cob:#1240e0;--cobt:light-dark(#1240e0,#7d97ff);--card:light-dark(#ffffff,#10152a);--no:light-dark(#9b1c1c,#ff7b7b)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
 .top{background:var(--cob);color:#fff;padding:56px 0 44px}
 .wrap{max-width:760px;margin:0 auto;padding:0 22px}
 h1{font:700 clamp(30px,5vw,44px)/1.1 "Space Grotesk",sans-serif;margin:0 0 10px;letter-spacing:-.01em}
 .top p{margin:0;opacity:.85;font-size:17px}
 main{padding:36px 0 60px}
-h2{font:600 13px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 14px}
-a.s{display:flex;gap:18px;align-items:baseline;padding:18px 20px;border:1px solid var(--rule);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;margin-bottom:12px}
+h2{font:600 13px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:34px 0 14px}
+h2:first-child{margin-top:0}
+h3{font:600 22px/1.25 "Space Grotesk",sans-serif;margin:0 0 10px}
+a.s,div.s{display:flex;gap:18px;align-items:baseline;padding:18px 20px;border:1px solid var(--rule);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;margin-bottom:12px}
 a.s:hover,a.s:focus-visible{border-color:var(--cobt)}
-a.s b{font:600 19px/1.3 "Space Grotesk",sans-serif;display:block}
-a.s span{color:var(--mute);font-size:15px}
-a.s em{font-style:normal;font:600 14px "Space Grotesk",sans-serif;color:var(--cobt);min-width:28px}
+.s b{font:600 19px/1.3 "Space Grotesk",sans-serif;display:block}
+.s span{color:var(--mute);font-size:15px;display:block}
+.s em{font-style:normal;font:600 14px "Space Grotesk",sans-serif;color:var(--cobt);min-width:28px}
+.s .tm{font-size:13px;font-variant-numeric:tabular-nums}
+div.s{background:transparent;border-style:dashed}
+div.s b{font-size:17px}
+div.s em{color:var(--mute)}
+.s .go{color:var(--cobt);font-weight:600;font-size:14px;margin-top:4px}
 .note{color:var(--mute);font-size:14px;margin-top:26px}
+.card{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:22px}
+.wel{background:var(--pale);border-color:transparent}
+.wel ul{margin:10px 0 0;padding-left:1.2rem}
+.wel li{margin:6px 0}
+form{display:grid;gap:14px}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+button{font:600 15px Inter,sans-serif;padding:11px 18px;border-radius:8px;border:0;background:var(--cob);color:#fff;cursor:pointer;justify-self:start}
+button.lnk{background:none;color:var(--cobt);padding:0;text-decoration:underline;font-weight:500;font-size:14px}
+.err{color:var(--no);font-size:14px;margin:0}
+.small{color:var(--mute);font-size:13px;margin:0}
+.who{color:var(--mute);font-size:14px;margin:0 0 18px}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <h1>Urban MIS Workshop</h1>
-  <p>3–4 December 2026 · Session pages</p>
+  <p>3–4 December 2026 · Bengaluru · Session pages</p>
 </div></header>
 <main class="wrap">
-  <h2>Sessions</h2>
-  <a class="s" href="/workshop/s2-dpdp.html"><em>S2</em><div><b>Consent and data in the urban MIS</b><span>Read along, then mark each decision. Responses save as you go.</span></div></a>
-  <p class="note">Enter your name and team once; every session page on this device remembers them.</p>
+
+  <!-- 1. Join: shown until the person has joined on this device -->
+  <section id="join" hidden>
+    <h2>Join the workshop</h2>
+    <div class="card">
+      <h3>Please enter your details to go on</h3>
+      <p class="small" style="margin-bottom:16px">This is needed once. No password is needed. Every session page on this device will remember you.</p>
+      <form id="jf" novalidate>
+        <div class="two">
+          <label>Name<input id="j-name" autocomplete="name" maxlength="80"></label>
+          <label>City or team<select id="j-team"><option value="">Choose</option></select></label>
+        </div>
+        <label id="j-otherl" hidden>Name of your city or team<input id="j-other" maxlength="60"></label>
+        <div class="two">
+          <label>Email<input id="j-email" type="email" autocomplete="email" maxlength="120"></label>
+          <label>Mobile number<input id="j-mobile" type="tel" autocomplete="tel" inputmode="numeric" maxlength="15"></label>
+        </div>
+        <p class="small">What is stored: these four details and what you mark or write on the session pages. They are seen by the facilitators and are used only for this workshop.</p>
+        <p class="err" id="j-err" hidden></p>
+        <button type="submit">Save and enter</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. After joining: welcome, what this link is for, then the session plan -->
+  <section id="home" hidden>
+    <p class="who"><span id="who"></span> · <button type="button" class="lnk" id="edit">Change my details</button></p>
+    <div class="card wel">
+      <h3 id="wel-h">Welcome to the Urban MIS Workshop</h3>
+      <p>This link is your guide through the two days. It is the same on your phone and on your laptop.</p>
+      <ul>
+        <li><b>Everything is here.</b> Each session has its own page with the material for that discussion. Open it from the plan below and follow along.</li>
+        <li><b>Your views are recorded.</b> On each page you can mark whether you agree, disagree, want a rewording or want more discussion, and add a comment or a question.</li>
+        <li><b>Your city's needs are recorded.</b> Where your city needs a different name, option, language or rule, write it. It is noted against your city and helps us set up the common app for you.</li>
+        <li><b>You will see the summaries.</b> After each session the facilitators share a summary of everyone's responses and the decisions taken.</li>
+        <li><b>It stays for reference.</b> The pages, the views of the group and the decisions remain here after the workshop.</li>
+      </ul>
+    </div>
+
+    <h2>Day 1 · Thursday 3 December · System architecture</h2>
+    <div class="s"><em>S1</em><div><span class="tm">09:30–10:00</span><b>Opening</b><span>Objectives of the workshop; decisions from the session of 11 November.</span></div></div>
+    <a class="s" href="/workshop/s2-dpdp.html"><em>S2</em><div><span class="tm">10:00–11:00</span><b>Data protection: consent and data in the urban MIS</b><span>What the DPDP Act asks of us, the consent flow and the listing form. Read along, then mark each decision.</span><span class="go">Open the page</span></div></a>
+    <div class="s"><em>S3</em><div><span class="tm">11:15–12:45</span><b>One instance or multiple instances</b><span>One instance with subscriptions, or a separate instance for each city; dashboards across cities; local changes; partners' comfort with data access.</span></div></div>
+    <a class="s" href="/workshop/s4-listing.html"><em>S4</em><div><span class="tm">13:30–14:30</span><b>Listing structure: from the settlement to the person</b><span>Levels, principles, steps, field-level instructions and the questions at each level. Respond and comment on each item, and add what your city needs.</span><span class="go">Open the page</span></div></a>
+    <div class="s"><em>S5</em><div><span class="tm">14:30–15:45</span><b>Standard questionnaires</b><span>Line listing, entitlements, children, youth, elderly and other programmes. Common questionnaires and city-specific additions.</span></div></div>
+    <div class="s"><em>S6</em><div><span class="tm">16:00–16:45</span><b>Translation</b><span>Languages required; translation of questionnaires and screens.</span></div></div>
+    <div class="s"><em>—</em><div><span class="tm">16:45–17:15</span><b>Day 1 summary and record of decisions</b></div></div>
+
+    <h2>Day 2 · Friday 4 December · Work, reporting and controls</h2>
+    <div class="s"><em>—</em><div><span class="tm">09:30–09:45</span><b>Recap of Day 1 decisions</b></div></div>
+    <div class="s"><em>S7</em><div><span class="tm">09:45–11:00</span><b>Task list design</b><span>Automated allocation, free choice by field staff, or day and month planning by the cluster coordinator.</span></div></div>
+    <div class="s"><em>S8</em><div><span class="tm">11:15–12:30</span><b>Status changes, allowed days, dashboards and reports</b><span>Status changes and service timelines; dashboards and reports at city and aggregate level; automated data correction queries.</span></div></div>
+    <div class="s"><em>S9</em><div><span class="tm">12:30–13:00</span><b>Offline use</b><span>Whether the field app must work without connectivity.</span></div></div>
+    <div class="s"><em>S10</em><div><span class="tm">13:45–15:00</span><b>Customisation control</b><span>Limits on customisation; approval matrix for changes; central log of changes to forms.</span></div></div>
+    <div class="s"><em>S11</em><div><span class="tm">15:15–16:00</span><b>Support and coordination</b><span>Support roles across cities; workflow for development requests.</span></div></div>
+    <div class="s"><em>S12</em><div><span class="tm">16:00–16:30</span><b>Domain name</b></div></div>
+    <div class="s"><em>—</em><div><span class="tm">16:30–17:15</span><b>Closing</b><span>Summary of decisions; next steps, owners and timelines.</span></div></div>
+
+    <p class="note">Sessions marked "Open the page" have a page now. Pages for the other sessions are added here as they are ready. Timings are as in the invitation; the facilitators will announce any change.</p>
+  </section>
 </main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var CFG=window.WS_CFG;
+  var TEAMS=['Bangalore','Chennai','Delhi','Mumbai','Bihar','Jharkhand','West Bengal','North East','Eastern U.P.','Odisha','AP / Telangana','TFSS','Philanthropy central data','Other'];
+  var get=function(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  var set=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  var dev='';
+  try{dev=localStorage.getItem('ws-device')||'';if(!dev){dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);localStorage.setItem('ws-device',dev)}}catch(e){dev=String(Date.now())+Math.random().toString(36).slice(2)}
+  TEAMS.forEach(function(t){var o=document.createElement('option');o.textContent=t;$('j-team').appendChild(o)});
+  $('j-team').addEventListener('change',function(){$('j-otherl').hidden=$('j-team').value!=='Other'});
+
+  function show(){
+    var who=get('ws-who'), c=get('ws-contact');
+    var ok=who&&who.name&&who.team&&c&&c.email&&c.mobile;
+    $('join').hidden=!!ok; $('home').hidden=!ok;
+    if(ok){$('who').textContent='Joined as '+who.name+', '+who.team;$('wel-h').textContent='Welcome to the Urban MIS Workshop, '+who.name}
+    else fill(who,c);
+  }
+  function fill(who,c){
+    if(who){$('j-name').value=who.name||'';var known=TEAMS.indexOf(who.team)>=0&&who.team!=='Other';$('j-team').value=who.team?(known?who.team:'Other'):'';$('j-otherl').hidden=$('j-team').value!=='Other';if(who.team&&!known)$('j-other').value=who.team}
+    if(c){$('j-email').value=c.email||'';$('j-mobile').value=c.mobile||''}
+  }
+  $('edit').onclick=function(){fill(get('ws-who'),get('ws-contact'));$('join').hidden=false;$('home').hidden=true};
+  $('jf').addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=$('j-name').value.trim(), team=$('j-team').value==='Other'?$('j-other').value.trim():$('j-team').value;
+    var email=$('j-email').value.trim(), mobile=$('j-mobile').value.replace(/[^0-9+]/g,''), err='';
+    if(name.length<2) err='Please enter your name.';
+    else if(!team) err='Please choose your city or team.';
+    else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) err='Please enter a valid email address.';
+    else if(mobile.replace(/\D/g,'').length<10) err='Please enter a mobile number with at least 10 digits.';
+    if(err){$('j-err').textContent=err;$('j-err').hidden=false;return}
+    $('j-err').hidden=true;
+    fetch(CFG.api+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev,session:CFG.session,name:name,team:team,payload:{v:1,email:email,mobile:mobile,at:new Date().toISOString()}})})
+      .then(function(r){ if(!r.ok) throw 0; set('ws-who',{name:name,team:team}); set('ws-contact',{email:email,mobile:mobile}); show(); window.scrollTo(0,0) })
+      .catch(function(){$('j-err').textContent='Could not save just now. Please check the connection and try again.';$('j-err').hidden=false});
+  });
+  show();
+})();
+</script>
 </body>
 </html>
