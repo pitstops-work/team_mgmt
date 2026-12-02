@@ -325,6 +325,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <!-- ===================== CASES ===================== -->
 <section class="view" id="v-cases" hidden>
   <header><h2>Cases</h2><p>For each case, please select the option that handles it best, or "No difference", and state your reason.</p></header>
+  <div class="chain">
+    <div><b>A · One instance</b><span>All cities in one Frappe site and one database.</span></div>
+    <div><b>B · A site per city</b><span>One Frappe installation; each city has its own site and database.</span></div>
+    <div><b>C · Separate instances</b><span>Each city has its own installation and server.</span></div>
+  </div>
   <div class="group">
     <details class="row" open><summary><span class="k">1</span><span class="t">A partner leaves and asks for its data<span class="s">The partner requests a copy of its records and their removal.</span></span></summary><div class="body"><p>Consider how the partner's records are found, copied and removed.</p></div></details>
     <details class="row"><summary><span class="k">2</span><span class="t">A password is misused<span class="s">Someone outside the programme logs in as a city administrator.</span></span></summary><div class="body"><p>Consider what that person could see.</p></div></details>
@@ -473,7 +478,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   var SEC={V:'First view',W:'Priorities',O:'Comparison',X:'Cases',Z:'Final view',D:'Decision'};
   var CITYONLY=[];
   var VOTE=[['A','A · One instance'],['B','B · A site per city'],['C','C · Separate instances']];
-  var CHS={V:VOTE,Z:VOTE,X:[['A','A'],['B','B'],['C','C'],['same','No difference']]};
+  var CHS={V:VOTE,Z:VOTE,X:VOTE.concat([['same','No difference']])};
   function chOf(id){return CHS[secOf(id)]||CH}
   var HASH={V:'first',W:'weigh',O:'options',X:'cases',Z:'decisions',D:'decisions'};
   var ITEMS={};           // id -> {title, sec}
