@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
       static: 180,
     },
   },
+  // Workshop landing page: a public/ index.html is only served by its full name.
+  async rewrites() {
+    return [
+      { source: "/workshop", destination: "/workshop/index.html" },
+      { source: "/workshop/", destination: "/workshop/index.html" },
+    ];
+  },
   // Native .node bindings / WASM — must not be bundled by Turbopack
   serverExternalPackages: ["@resvg/resvg-js", "mupdf"],
   // mupdf loads its .wasm via new URL("…", import.meta.url), which the file

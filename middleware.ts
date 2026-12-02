@@ -22,10 +22,16 @@ const PUBLIC_PREFIXES = [
   // nothing for a session check to reason about — so these authenticate on a
   // reference plus a resume-token hash, compared rather than looked up, and a
   // wrong token is indistinguishable from a wrong reference. The writes behind
-  // this prefix are the only unauthenticated writes in the app; the validation,
+  // this prefix are the only unauthenticated writes in the app (bar the capped
+  // workshop pages below); the validation,
   // size caps and throttle that stand in for a session live in
   // lib/budget/publicIntake.ts.
   "/apply/",
+  // Workshop session pages (public/workshop/*.html) save participant answers
+  // and read the facilitator tally here. No accounts: name + team only. Writes
+  // are capped in size and rows per session; reads need a WorkshopKey. See
+  // lib/workshop.ts.
+  "/api/workshop/",
   // Vercel Blob client uploader. The endpoint itself uses handleUpload from
   // @vercel/blob/client, which signs short-lived tokens server-side and
   // restricts allowed content types + max size. Safe to expose without
@@ -104,7 +110,9 @@ export default async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Skip auth for public routes
-  if (PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) {
+  // /workshop (no slash) is the session landing page; next.config rewrites it
+  // to /workshop/index.html. An exact match so /workshopX stays gated.
+  if (pathname === "/workshop" || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) {
     return NextResponse.next();
   }
 

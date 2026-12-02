@@ -7222,3 +7222,32 @@ model UoMember {
 
   @@map("uo_member")
 }
+
+// ─── Workshop session pages ──────────────────────────────────────────────────
+// Static pages under public/workshop/ (e.g. s2-dpdp.html) post here through the
+// public /api/workshop/ routes. One row per participant device per session;
+// the facilitator tally reads them back with a key from WorkshopKey.
+
+model WorkshopResponse {
+  id        String   @id @default(cuid())
+  deviceId  String   @map("device_id")
+  session   String
+  name      String
+  team      String
+  payload   Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([deviceId, session])
+  @@index([session])
+  @@map("workshop_responses")
+}
+
+/// Facilitator keys, stored as sha256 hex — the key itself is never kept.
+model WorkshopKey {
+  keyHash   String   @id @map("key_hash")
+  label     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("workshop_keys")
+}

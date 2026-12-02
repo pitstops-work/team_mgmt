@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urban MIS Consent Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a decision page for a one-hour workshop session, read projected and later on a phone
+   IDEA an engineering datasheet for a consent procedure: exact stations, statuses and fields
+   PICTURE a phone receiving the notice, consent arriving through any of five channels into the record
+   COLOUR cobalt title field, white ground, black ink; green for consented, orange for pending
+   TYPE Space Grotesk for display, Inter for text
+   LAYOUT laptop: cobalt band with title and figures left, phone picture right; phone: title, picture, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e17);--ink:light-dark(#0d1020,#e8ebf5);--mute:light-dark(#5b6275,#9aa3b5);--rule:light-dark(#d7dbe6,#262d45);--pale:light-dark(#eef2ff,#131a33);--cob:#1240e0;--cobt:light-dark(#1240e0,#7d97ff);--ok:light-dark(#0b7d55,#3fd49a);--okp:light-dark(#e3f6ee,#0f2a20);--pend:light-dark(#c2410c,#ff8a4c);--pendp:light-dark(#fdeee6,#2e1a10);--no:light-dark(#9b1c1c,#ff7b7b);--nop:light-dark(#fbeaea,#2d1414);--card:light-dark(#ffffff,#10152a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:700;margin-bottom:10px}
+h3{font-size:19px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px;margin-bottom:22px}
+.top{background:var(--cob);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.top p{color:#dfe6ff;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:26px}
+.fg{border-top:2px solid #ffffff66;padding-top:10px}
+.fg b{display:block;font:700 clamp(30px,4vw,44px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.fg span{font-size:14px;color:#dfe6ff}
+.hero{width:100%;height:auto;max-height:460px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--pale);outline:none}
+.alt{background:var(--pale)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:600;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.rule{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:clamp(18px,2.5vw,28px)}
+.rule .n{font:700 64px/1 "Space Grotesk",sans-serif;color:var(--cobt)}
+.rule h3{font-size:clamp(22px,2.6vw,28px);margin:8px 0 10px}
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+button{font:inherit;cursor:pointer}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font-size:15px}
+.chip:hover{border-color:var(--cobt)}
+.chip:focus-visible,.seg button:focus-visible,.btn:focus-visible{outline:3px solid var(--cobt);outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--cob);color:#fff;border-color:var(--cob)}
+.flow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(16px,3vw,36px);align-items:start}
+.stations{display:grid;gap:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:12px;align-items:center;position:relative}
+.row+.row{margin-top:26px}
+.row+.row::before{content:"";position:absolute;left:22%;top:-26px;height:26px;border-left:2px solid var(--rule)}
+.row.lit+.row.lit::before{border-color:var(--cobt)}
+.st{border:1.5px solid var(--rule);border-radius:12px;padding:12px 14px;background:var(--card);transition:border-color .3s,background .3s,box-shadow .3s;opacity:.55}
+.st b{display:block;font-family:"Space Grotesk",sans-serif;font-size:16px}
+.st small{color:var(--mute);font-size:13px;display:block}
+.st.on{opacity:1;border-color:var(--cobt);box-shadow:0 0 0 3px color-mix(in srgb,var(--cobt) 18%,transparent)}
+.st.good.on{border-color:var(--ok);background:var(--okp);box-shadow:none}
+.st.wait.on{border-color:var(--pend);background:var(--pendp);box-shadow:none}
+.st.bad.on{border-color:var(--no);background:var(--nop);box-shadow:none}
+.side{display:grid;gap:8px}
+.chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ch{font-size:13px;padding:4px 9px;border-radius:12px;border:1px solid var(--rule);color:var(--mute)}
+.ch.on{background:var(--ok);border-color:var(--ok);color:#fff}
+@media(prefers-color-scheme:dark){.ch.on{color:#06140e}}
+:root[data-theme=dark] .ch.on{color:#06140e}
+:root[data-theme=light] .ch.on{color:#fff}
+.anim .st.on{animation:pop .45s ease both;animation-delay:var(--d,0s)}
+@keyframes pop{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.steps{position:sticky;top:76px}
+.steps ol{margin:0;padding-left:22px}
+.steps li{margin-bottom:8px}
+.steps .out{margin-top:14px;padding:12px 14px;border-radius:10px;font-weight:600}
+.out.good{background:var(--okp);color:var(--ok)}
+.out.wait{background:var(--pendp);color:var(--pend)}
+.out.bad{background:var(--nop);color:var(--no)}
+.sms{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;font-size:15px}
+.sms .from{font-size:13px;color:var(--mute);margin-bottom:6px}
+.script li{margin-bottom:8px}
+.log{list-style:none;margin:0;padding:0;border-left:2px solid var(--cobt)}
+.log li{position:relative;padding:0 0 16px 22px}
+.log li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--cobt)}
+.log time{font:600 14px "Space Grotesk",sans-serif;color:var(--cobt);white-space:nowrap;margin-right:8px}
+.note{font-size:13px;color:var(--mute)}
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
+.ev div{border-top:2px solid var(--ink);padding-top:10px}
+.ev b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px;margin-bottom:4px}
+.ev .weak{border-top-color:var(--rule)}
+.bars{display:grid;gap:18px;margin-bottom:26px}
+.bar .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.bar .lab b{white-space:nowrap}
+.track{position:relative;height:30px;background:var(--pale);border-radius:6px;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--rule);border-radius:6px}
+.track em{position:absolute;inset:0 auto 0 0;background:var(--cob);border-radius:6px;transition:width 1.2s ease}
+.track span{position:absolute;right:10px;top:4px;font:600 14px "Space Grotesk",sans-serif;color:var(--mute)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:14px}
+.qs{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.qs h3{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.qs h3 span{font-size:14px;color:var(--mute);white-space:nowrap}
+.qs ul{margin:0;padding-left:18px;font-size:15px}
+.qs li{margin-bottom:4px}
+.qs.lock{border-color:var(--cobt)}
+.qs.dec{border-style:dashed}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--pale);color:var(--cobt);white-space:nowrap}
+.tag.del{background:var(--nop);color:var(--no)}
+.store{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.box{border-radius:14px;padding:18px;border:1.5px solid var(--rule);background:var(--card)}
+.box h3{margin-bottom:4px}
+.box .when{font-size:14px;color:var(--mute);margin-bottom:10px}
+.box ul{margin:0;padding-left:18px;font-size:15px}
+.box.lst{border-color:var(--cobt)}
+.box.app{border-color:var(--pend)}
+.delete{margin-top:16px;border-radius:14px;padding:16px 18px;background:var(--nop);color:var(--ink);border:1.5px solid var(--no)}
+.delete b{color:var(--no)}
+.dec-list{display:grid;gap:10px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.dl p{margin:0}
+.dl .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 12px;border:0;background:var(--card);color:var(--ink);font-size:14px}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button.on[data-v=agreed]{background:var(--ok);color:#fff}
+.seg button.on[data-v=revise]{background:var(--pend);color:#fff}
+.seg button.on[data-v=defer]{background:var(--mute);color:#fff}
+input[type=text]{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);flex:1 1 12em}
+input:focus-visible{outline:3px solid var(--cobt);outline-offset:1px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cob);color:#fff;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.tally{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:14px 0}
+.tally span{white-space:nowrap;font-weight:600}
+.agenda{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(16px,3vw,40px);align-items:start}
+.ag{list-style:none;margin:0;padding:0}
+.ag li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:12px 10px;border-bottom:1px solid var(--rule);border-radius:8px}
+.ag time{font:600 18px "Space Grotesk",sans-serif;white-space:nowrap}
+.ag li.now{background:var(--pale)}
+.ag li.now time{color:var(--cobt)}
+.clock{background:var(--cob);color:#fff;border-radius:16px;padding:22px}
+.clock b{display:block;font:700 clamp(48px,7vw,72px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.clock .pb{height:8px;background:#ffffff40;border-radius:4px;margin:14px 0;overflow:hidden}
+.clock .pb i{display:block;height:100%;width:0;background:#fff;transition:width .5s}
+.clock .btn{background:#fff;color:var(--cob)}
+.clock .btn.ghost{background:transparent;color:#fff;border-color:#ffffff80}
+.clock .ctl{display:flex;gap:8px;flex-wrap:wrap}
+ol.legal li{margin-bottom:10px}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.flow,.agenda{grid-template-columns:minmax(0,1fr)}.steps{position:static}}
+@media(max-width:760px){.top .wrap,.two{grid-template-columns:minmax(0,1fr)}.store{grid-template-columns:minmax(0,1fr)}.hero{max-height:320px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:500}.row{grid-template-columns:minmax(0,1fr)}.row+.row::before{left:24px}.side{margin-left:20px}.dl{grid-template-columns:minmax(0,1fr)}}
+.join{background:var(--ink);color:var(--bg);padding-block:18px}
+.join .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.join h3{font-size:18px;margin-right:6px}
+.join input,.join select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid #ffffff55;background:transparent;color:inherit;flex:1 1 12em}
+.join select option{color:#0d1020}
+.join .btn{background:var(--cob)}
+.join .st2{font-size:14px;opacity:.85;flex-basis:100%}
+.say{margin-top:22px;border-top:1px dashed var(--rule);padding-top:16px;display:grid;gap:8px}
+.say label{font-weight:600;font-size:15px}
+textarea{font:16px/1.45 Inter,sans-serif;min-height:76px;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);width:100%;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--cobt);outline-offset:1px}
+.more{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.more input{width:20px;height:20px}
+.seg button.on[data-v="0"]{background:var(--ok);color:#fff}
+.seg button.on[data-v="1"]{background:var(--pend);color:#fff}
+.seg button.on[data-v="2"]{background:var(--mute);color:#fff}
+.live{margin-top:30px}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.stk{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--pale)}
+.stk i{display:block;height:100%}
+.stk i:nth-child(1){background:var(--ok)}.stk i:nth-child(2){background:var(--pend)}.stk i:nth-child(3){background:var(--mute)}
+@media(max-width:600px){.lv{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.hero .bub{animation:bub 6s ease-in-out infinite}
+.hero .pulse{animation:pulse 6s ease-in-out infinite}
+.hero .tick{animation:tick 6s ease-in-out infinite}
+@keyframes bub{0%,8%{opacity:0;transform:translateY(8px)}16%,100%{opacity:1;transform:none}}
+@keyframes pulse{0%,30%{opacity:.25}40%,100%{opacity:1}}
+@keyframes tick{0%,55%{opacity:0}65%,100%{opacity:1}}
+</style>
+<script>window.WS_CFG={api:"/api/workshop",session:"s2-dpdp"};</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Consent and data in the urban MIS</h1>
+      <p style="margin-top:14px">One consent, given through any of five channels, before the first question. A listing form that holds no ID numbers, scans or diagnoses. Session 2, Urban MIS Workshop, 3 December 2026.</p>
+      <div class="figs">
+        <div class="fg"><b id="days">–</b><span>days until notice and consent rules apply (13 May 2027)</span></div>
+        <div class="fg"><b>157 → 44</b><span>fields: Chennai individual profile to the listing core</span></div>
+        <div class="fg"><b>5</b><span>channels for the consent act</span></div>
+      </div>
+    </div>
+    <svg class="hero" viewBox="0 0 440 400" role="img" aria-label="A phone receives the notice SMS; consent arrives through a link, a missed call, an SMS reply, a signed form or a photo, and the record shows consented">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#fff"/></marker></defs>
+      <rect x="20" y="30" width="150" height="300" rx="22" fill="#0a2aa8"/>
+      <rect x="20" y="30" width="150" height="300" rx="22" fill="none" stroke="#ffffff55" stroke-width="2"/>
+      <rect x="32" y="56" width="126" height="250" rx="8" fill="#f4f6ff"/>
+      <rect x="72" y="40" width="46" height="6" rx="3" fill="#ffffff44"/>
+      <g class="bub">
+        <rect x="40" y="70" width="110" height="112" rx="10" fill="#fff" stroke="#c9d3ff"/>
+        <text x="50" y="88" font-family="Inter" font-size="10" font-weight="600" fill="#1240e0">Notice</text>
+        <rect x="50" y="96" width="88" height="5" rx="2" fill="#c9d3ff"/>
+        <rect x="50" y="106" width="78" height="5" rx="2" fill="#c9d3ff"/>
+        <rect x="50" y="116" width="84" height="5" rx="2" fill="#c9d3ff"/>
+        <rect x="50" y="126" width="60" height="5" rx="2" fill="#c9d3ff"/>
+        <text x="50" y="148" font-family="Inter" font-size="9" fill="#0d1020">Agree: call or send 1</text>
+        <text x="50" y="164" font-family="Inter" font-size="9" fill="#0d1020">Remove: send 0</text>
+      </g>
+      <g class="pulse" font-family="Inter" font-size="12" fill="#fff">
+        <circle cx="222" cy="70" r="16" fill="#ffffff22" stroke="#fff"/><text x="244" y="74">Link</text>
+        <circle cx="222" cy="128" r="16" fill="#ffffff22" stroke="#fff"/><text x="244" y="132">Missed call</text>
+        <circle cx="222" cy="186" r="16" fill="#ffffff22" stroke="#fff"/><text x="244" y="190">SMS "1"</text>
+        <circle cx="222" cy="244" r="16" fill="#ffffff22" stroke="#fff"/><text x="244" y="248">Signed form</text>
+        <circle cx="222" cy="302" r="16" fill="#ffffff22" stroke="#fff"/><text x="244" y="306">Photo with form</text>
+        <path d="M170 150 C190 120 196 80 204 72" stroke="#ffffff88" fill="none" stroke-width="1.5"/>
+        <path d="M170 160 C190 150 198 132 204 130" stroke="#ffffff88" fill="none" stroke-width="1.5"/>
+        <path d="M170 175 L204 186" stroke="#ffffff88" fill="none" stroke-width="1.5"/>
+      </g>
+      <g class="tick">
+        <rect x="290" y="330" width="140" height="56" rx="10" fill="#fff"/>
+        <circle cx="312" cy="358" r="11" fill="#0b7d55"/>
+        <path d="M306 358l4 4 8-8" stroke="#fff" stroke-width="2.5" fill="none"/>
+        <text x="330" y="354" font-family="Space Grotesk" font-size="13" font-weight="700" fill="#0d1020">Consented</text>
+        <text x="330" y="370" font-family="Inter" font-size="10" fill="#5b6275">via missed call</text>
+        <path d="M330 310 L350 326" stroke="#fff" stroke-width="1.5" marker-end="url(#ar)"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#agenda">Session plan</a><a href="#law">What DPDP asks</a><a href="#rules">Two rules</a><a href="#why">How we got here</a><a href="#flow">Consent flow</a><a href="#notice">Notice and script</a><a href="#proof">Proof</a><a href="#form">Listing form</a><a href="#store">Where data lives</a><a href="#decide">Decisions</a><a href="#legal">For legal</a>
+</div></nav>
+<section class="join" id="join"><div class="wrap">
+  <h3>Join session 2</h3>
+  <input type="text" id="j-name" placeholder="Your name" aria-label="Your name" autocomplete="name">
+  <select id="j-team" aria-label="Your team"><option value="">Your team</option></select>
+  <input type="text" id="j-other" placeholder="Team name" aria-label="Other team" hidden>
+  <button class="btn" id="j-go">Join</button>
+  <div class="st2" id="j-st">Your name, team and responses are saved for the session facilitators, who will see them with your name.</div>
+</div></section>
+
+<section class="band" id="agenda"><div class="wrap agenda">
+  <div>
+    <h2>Session plan: 60 minutes</h2>
+    <p class="lede">The DPDP summary first, then the design, then the decisions.</p>
+    <ol class="ag" id="ag"></ol>
+  </div>
+  <div class="clock" aria-live="polite">
+    <span id="cl-lab">Not started</span>
+    <b id="cl">00:00</b>
+    <div class="pb"><i id="cl-pb"></i></div>
+    <div class="ctl"><button class="btn" id="cl-go">Start</button><button class="btn ghost" id="cl-rs">Reset</button></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="law"><div class="wrap">
+  <h2>What the DPDP Act asks of us</h2>
+  <p class="lede">The Act of 2023 and the Rules notified on 13 November 2025. The operative provisions apply from 13 May 2027.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Provision</th><th>Requirement</th><th>For the urban programme</th></tr></thead>
+    <tbody id="law-t"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+  <h2>Two rules</h2>
+  <p class="lede">The procedure follows from these two. Everything below applies them.</p>
+  <div class="two">
+    <div class="rule"><div class="n">1</div><h3>One consent, many channels</h3><p>One notice and one consent per person, before the first question. The person chooses the channel. One notice covers all stated purposes, including a later scheme application.</p></div>
+    <div class="rule"><div class="n">2</div><h3>Collect less. Hold numbers only for an application.</h3><p>The listing form records status, not identifiers. ID numbers and scans exist only on an application record, and scans are deleted once the application is filed.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="why"><div class="wrap">
+  <h2>How we arrived at this design</h2>
+  <p class="lede">The starting proposal was an OTP sent to each person and shared with the CO. Each constraint below changed it. Select a lens to see the constraint and the response.</p>
+  <div class="scen" id="lens" role="group" aria-label="Lenses"></div>
+  <div class="two" style="align-items:start">
+    <div class="rule" id="lens-out" aria-live="polite"></div>
+    <div>
+      <h3 style="margin-bottom:12px">Methods considered</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Method</th><th>Problem found</th><th>Outcome</th></tr></thead><tbody id="meth"></tbody></table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="flow"><div class="wrap">
+  <h2>The consent flow, case by case</h2>
+  <p class="lede">Select a case. The stations it passes through light up, and the steps appear beside them.</p>
+  <div class="scen" id="scen" role="group" aria-label="Cases"></div>
+  <div class="flow">
+    <div class="stations" id="stn"></div>
+    <div class="steps rule" id="steps" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="notice"><div class="wrap two">
+  <div>
+    <h2>The notice</h2>
+    <p class="lede">Sent by SMS to every respondent at the start of the visit. Also by WhatsApp to smartphones. Printed as a card for households without a phone.</p>
+    <div class="sms">
+      <div class="from">From JNDKRA, sample text in English; to be translated into Tamil, Kannada and other city languages</div>
+      [Partner name] and Azim Premji Foundation are listing families in [settlement] to help with government schemes and services. We record names, ages, documents held and schemes received. We do not record Aadhaar or bank numbers at this stage. If you later ask for help with an application, we will record what that application needs. To agree: missed call or SMS 1 to 90000 00001. To remove your data at any time: SMS 0 or missed call to 90000 00002. Full notice: [link]
+    </div>
+    <p class="note" style="margin-top:8px">Numbers shown are placeholders. Tamil and Kannada SMS are Unicode, so this text runs to three or four billed SMS parts; the full notice sits behind the link.</p>
+  </div>
+  <div>
+    <h2>The CO’s three sentences</h2>
+    <p class="lede">Said in her own words. Nothing is read out by the respondent.</p>
+    <ol class="script">
+      <li>We are from [partner], working with the Foundation to help families here get government schemes and services.</li>
+      <li>I will note your family’s names, ages, documents and schemes. We do not take Aadhaar or bank numbers now.</li>
+      <li>It is your choice. If you agree, give a missed call to the number in the message. You can ask us to remove it at any time.</li>
+    </ol>
+    <h3 style="margin-top:22px">Withdrawal and existing records</h3>
+    <p style="margin-top:8px">Withdrawal: SMS 0, a missed call to the removal number, or a word to the CO. Each raises a ticket to the TFSS custodian; the record is deleted or anonymised within a fixed period.</p>
+    <p>Records already in the system: one notice SMS to every number on file, with the removal number. Consent is confirmed at the next quarterly visit.</p>
+  </div>
+</div></section>
+
+<section class="band" id="proof"><div class="wrap two">
+  <div>
+    <h2>What we can show if consent is disputed</h2>
+    <p class="lede">The burden of proof is on the Data Fiduciary. The record keeps the sequence, not only the outcome.</p>
+    <div class="ev">
+      <div><b>The consent act</b>An incoming call, SMS or link click from the registered number, or a photographed signed form. Logged by the operator, not the CO.</div>
+      <div><b>The order of events</b>Notice delivered, then verbal yes, then answers, then the act. Timestamped by the system, with location. Not editable.</div>
+      <div><b>The answers</b>Dates of birth, documents and schemes cannot be collected without the respondent taking part.</div>
+      <div class="weak"><b>Back-checks</b>RPs revisit 5% of households a quarter and ask whether the CO explained and asked first. Logged in Pitstops.</div>
+    </div>
+  </div>
+  <div>
+    <h3 style="margin-bottom:14px">A record’s consent log</h3>
+    <ol class="log">
+      <li><time>10:42:03</time>Notice SMS delivered to 98xxxxxx21 (operator receipt)</li>
+      <li><time>10:43:30</time>Verbal yes recorded by CO; location within the household’s cluster</li>
+      <li><time>10:43:31</time>Questionnaire unlocked</li>
+      <li><time>10:44:12</time>Missed call received from 98xxxxxx21; status set to Consented</li>
+      <li><time>10:58:47</time>Visit closed; 4 members consented, 1 member pending</li>
+    </ol>
+    <p class="note">Sample entries for illustration.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="form"><div class="wrap">
+  <h2>The listing form: from 157 fields to 44</h2>
+  <p class="lede">Each removed or changed question was checked against the operation that reads it. The operation keeps what it needs; the form stops collecting what it does not.</p>
+  <div class="bars" id="bars"></div>
+  <div class="qgrid" id="qgrid"></div>
+  <h3 style="margin-top:34px">How each question changed</h3>
+  <div class="filters" id="flt" role="group" aria-label="Filter by change"></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Current question</th><th>Site</th><th>Change</th><th>Listing form now records</th><th>The operation still gets</th></tr></thead>
+    <tbody id="conv"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="store"><div class="wrap">
+  <h2>Where each kind of data is held</h2>
+  <p class="lede">The listing record exists for every consenting person. The other two exist only when the person seeks or accepts a service.</p>
+  <div class="store">
+    <div class="box lst"><h3>Listing record</h3><div class="when">Created at the listing visit, after consent</div><ul><li>The 44 fields of the listing form</li><li>Consent status, channel and log</li><li>Status flags; no identifiers</li></ul></div>
+    <div class="box app"><h3>Application record</h3><div class="when">Opened when the person asks for help with a scheme</div><ul><li>Scheme, application ID, stage</li><li>ID numbers that scheme requires</li><li>Scans, deleted once the application is filed</li><li>Religion or community, only where the scheme requires it</li></ul></div>
+    <div class="box"><h3>Service records</h3><div class="when">Opened on enrolment in a service</div><ul><li>CBR: disability type, severity, UDID, care plan</li><li>ECP: care category, EVRAT assessments</li><li>Creche and after-school enrolment</li></ul></div>
+  </div>
+  <div class="delete"><b>Remove from the Chennai form now, whatever else is decided:</b> religion; KMUT bank account number; the document repository attached to the individual profile.</div>
+</div></section>
+
+<section class="band alt" id="decide"><div class="wrap">
+  <h2>Decisions for the room</h2>
+  <p class="lede">Mark each item and add a comment where needed. Responses save as you go. Claude aggregates all responses at the end of the session.</p>
+  <div class="tally" id="tally"></div>
+  <div class="dec-list" id="dec"></div>
+  <div class="say"><label for="other">Anything else for this session</label><textarea id="other" placeholder="Questions, objections, items for another session"></textarea></div>
+  <div id="fac" class="tally" hidden><input type="text" id="fac-k" placeholder="Facilitator key" aria-label="Facilitator key" autocomplete="off"><button class="btn ghost" id="fac-go">Show live responses</button><span id="fac-st" class="note"></span></div>
+  <div id="live" class="live" hidden></div>
+</div></section>
+
+<section class="band" id="legal"><div class="wrap two">
+  <div>
+    <h2>Questions for legal</h2>
+    <p class="lede">The design is proportionate. These points are interpretation, not settled law, and need a written view before the build is final.</p>
+  </div>
+  <ol class="legal" id="lq"></ol>
+</div></section>
+
+<footer class="band"><div class="wrap">Bangalore Urban Programme, Azim Premji Foundation. Prepared for the Urban MIS Workshop, Indian Heritage Academy, Koramangala, 3–4 December 2026. Field counts are taken from the form definitions on the Chennai production site and the Janadhikara test site.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const today=new Date();const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+$('#days').textContent=Math.max(0,Math.round((new Date(2027,4,13)-t0)/864e5));
+
+const AG=[[0,10,'What DPDP asks of us','Dates, grounds, notice, consent, children, rights, roles, proof, penalties.'],[10,20,'Two rules','One consent through many channels. Collect less; numbers only for an application.'],[20,40,'The listing form','Walk through the 44-field core and the conversion table. Decide community and scheme lists.'],[40,52,'Consent in the field','The flow by case, the notice, the CO script, withdrawal, existing records, proof.'],[52,60,'Decisions and owners','Mark the decision list, assign owners and dates, confirm the questions for legal.']];
+$('#ag').innerHTML=AG.map((a,i)=>`<li data-i="${i}"><time>${a[0]}–${a[1]} min</time><div><b>${a[2]}</b><br><span class="note">${a[3]}</span></div></li>`).join('');
+let sec=0,run=null;
+const tick=()=>{const m=Math.floor(sec/60),s=sec%60;$('#cl').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('#cl-pb').style.width=Math.min(100,sec/36)+'%';const cur=AG.findIndex(a=>sec<a[1]*60);document.querySelectorAll('.ag li').forEach((l,i)=>l.classList.toggle('now',i===cur&&sec>0));$('#cl-lab').textContent=sec===0?'Not started':cur<0?'Time is up':AG[cur][2]+' · '+(AG[cur][1]-Math.ceil(sec/60))+' min left in block';};
+$('#cl-go').addEventListener('click',()=>{if(run){clearInterval(run);run=null;$('#cl-go').textContent='Resume'}else{run=setInterval(()=>{sec++;tick()},1000);$('#cl-go').textContent='Pause'}});
+$('#cl-rs').addEventListener('click',()=>{clearInterval(run);run=null;sec=0;$('#cl-go').textContent='Start';tick()});
+tick();
+
+const LAW=[
+['Commencement','Notice, consent, children, rights, security and breach duties apply from 13 May 2027.','About five months to build, test and train before the date.'],
+['Grounds, s.4 and s.7','Personal data may be processed only with consent or for a listed legitimate use.','The legitimate uses for State benefits apply to the State, not to us. We rely on consent.'],
+['Notice, s.5 and Rule 3','Before or with the request for consent: itemised data, purpose, how to withdraw, how to complain. In English or an Eighth Schedule language.','One notice by SMS and card, in the city language, listing the 44 fields and the application purpose.'],
+['Consent, s.6','Free, specific, informed, unconditional and unambiguous, by a clear affirmative act. Withdrawal as easy as giving it.','A verbal yes plus one of five acts. Withdrawal by SMS 0 or missed call.'],
+['Burden of proof, s.6(10)','The Data Fiduciary must prove notice was given and consent obtained.','The consent log records the act and the order of events.'],
+['Children, s.9 and Rule 10','Under 18: verifiable consent of a parent or lawful guardian. No tracking or behavioural monitoring.','The guardian’s act covers the children named. This includes 16–17-year-olds in the youth vertical.'],
+['Rights, s.11 to s.14','Access, correction, erasure, grievance redress, nomination.','The removal number and CO route handle requests; tickets go to the TFSS custodian.'],
+['Roles, s.8(2)','The Data Fiduciary decides purpose and means; a Data Processor acts under contract.','The Foundation is the Data Fiduciary. Partner NGOs are Data Processors, bound by contract.'],
+['Retention, s.8(7)','Erase when the purpose is served or consent is withdrawn.','Pending records deleted at 90 days; scans deleted after filing; category periods to be set.'],
+['Security and breach, s.8(5), s.8(6)','Reasonable safeguards. Notify the Board and each affected person of a breach.','No exports for field roles; masked and watermarked exports above; device PIN and remote wipe.'],
+['Penalties, Schedule','Up to ₹250 crore for failed safeguards; up to ₹200 crore for breach notice or children’s duties; up to ₹50 crore for other breaches.','Holding less data is the main protection against the largest penalty.']];
+$('#law-t').innerHTML=LAW.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const ST=[
+{id:'v',t:'Visit',s:'CO at the household, as part of the regular round'},
+{id:'n',t:'Notice sent',s:'SMS always; WhatsApp to smartphones; card if no phone'},
+{id:'e',t:'CO explains',s:'Three sentences, in her own words'},
+{id:'y',t:'Verbal yes',s:'Unlocks the questionnaire',side:{id:'x',t:'Declined',s:'Nothing recorded; household counted',k:'bad'}},
+{id:'q',t:'Questionnaire',s:'44 fields; absent members on the roster as Pending'},
+{id:'a',t:'Consent act',s:'Any one, before the visit is closed',ch:true},
+{id:'c',t:'Consented',s:'Channel and time logged',k:'good',side:{id:'p',t:'Pending',s:'Confirmed later, or deleted at 90 days',k:'wait'}}];
+const CH=[['link','Link (WhatsApp)'],['call','Missed call'],['reply','SMS "1"'],['sign','Signed or thumbprinted form'],['photo','Photo with form']];
+const SC=[
+{n:'Own smartphone',p:'vneyqac',ch:'link',o:['good','Consented via WhatsApp link'],st:['CO taps Send notice; SMS and WhatsApp arrive.','CO explains; the person agrees verbally; questionnaire unlocks.','The person taps the consent link in WhatsApp. The link is unique to the person.','Status turns to Consented within seconds.']},
+{n:'Feature phone',p:'vneyqac',ch:'call',o:['good','Consented via missed call'],st:['Notice SMS arrives on the feature phone.','CO explains; verbal yes; questionnaire unlocks.','The person, or the CO on the person’s phone in front of them, gives a missed call. It is free.','The operator logs the call from the registered number.']},
+{n:'Prefers to type',p:'vneyqac',ch:'reply',o:['good','Consented via SMS reply'],st:['Notice SMS arrives.','CO explains; verbal yes.','The person sends 1 to the 10-digit number in the SMS. A reply to the sender name does not reach us.','The gateway logs the SMS from the registered number.']},
+{n:'Shared phone',p:'vneyqac',ch:'call',o:['good','Respondent consented; others pending'],st:['Notice goes to the household phone, naming the respondent.','The missed call from the household phone records the respondent’s consent.','Other adults present can each give the act from their own phones.','Adults without their own phone confirm at the next visit; until then, Pending.']},
+{n:'No phone, will sign',p:'vneyqac',ch:'sign',o:['good','Consented via signed form'],st:['CO hands over the printed notice card and explains.','Verbal yes; questionnaire unlocks.','The person signs or thumbprints the consent form. CO photographs the form, not the person.','The person keeps a copy of the notice.']},
+{n:'No phone, will not sign',p:'vneyqac',ch:'photo',o:['good','Consented via photo with form'],st:['Printed notice card; CO explains.','Verbal yes, but the person is averse to signing.','CO takes a photo of the person holding the consent form.','Weakest option, and it stores a face. Access to these photos is restricted. Legal to confirm.']},
+{n:'Absent adult',p:'nqpc',ch:'call',o:['wait','Pending until confirmed; deleted at 90 days'],st:['The respondent gives the absent member’s roster details.','If the member has a phone, the notice is sent to it.','The member can consent remotely through any phone channel.','Otherwise confirmed at the next quarterly visit. No extra visits. Deleted at 90 days if not confirmed.']},
+{n:'Child',p:'vneyqac',ch:'call',o:['good','Consented by guardian'],st:['The notice to the parent names each child being listed.','The parent’s verbal yes and act cover the named children.','The child record is linked to the guardian.','At 18 the record is flagged for the person’s own consent.']},
+{n:'Wants to think',p:'vneyqap',ch:'',o:['wait','Pending; consents that evening or is deleted at 90 days'],st:['Notice sent; CO explains; verbal yes, but no act before the visit closes.','The record is Pending.','The person can give a missed call or send 1 later, after talking with family.','If no act arrives in 90 days, the record is deleted.']},
+{n:'Declines',p:'vnex',ch:'',o:['bad','Declined; nothing recorded'],st:['Notice sent; CO explains.','The person says no.','No answers are recorded. The household is counted as declined.','The CO may return later if the household asks.']}];
+const rowH=(s,i)=>{const side=s.side?`<div class="side"><div class="st ${s.side.k}" data-id="${s.side.id}"><b>${s.side.t}</b><small>${s.side.s}</small></div></div>`:'<div></div>';const chs=s.ch?`<div class="chs">${CH.map(c=>`<span class="ch" data-c="${c[0]}">${c[1]}</span>`).join('')}</div>`:'';return `<div class="row" data-r="${s.id}"><div class="st ${s.k||''}" data-id="${s.id}"><b>${s.t}</b><small>${s.s}</small>${chs}</div>${side}</div>`};
+$('#stn').innerHTML=ST.map(rowH).join('');
+$('#scen').innerHTML=SC.map((s,i)=>`<button class="chip" aria-pressed="false" data-i="${i}">${s.n}</button>`).join('');
+const show=i=>{const s=SC[i];document.querySelectorAll('#scen .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));const stn=$('#stn');stn.classList.remove('anim');void stn.offsetWidth;stn.classList.add('anim');
+document.querySelectorAll('#stn .st').forEach(el=>{const k=s.p.indexOf(el.dataset.id);el.classList.toggle('on',k>=0);el.style.setProperty('--d',(k*.18)+'s')});
+document.querySelectorAll('#stn .row').forEach(r=>r.classList.toggle('lit',[...r.querySelectorAll('.st')].some(e=>e.classList.contains('on'))));
+document.querySelectorAll('#stn .ch').forEach(c=>c.classList.toggle('on',c.dataset.c===s.ch&&s.p.includes('a')));
+$('#steps').innerHTML=`<h3 style="margin-bottom:12px">${s.n}</h3><ol>${s.st.map(x=>`<li>${x}</li>`).join('')}</ol><div class="out ${s.o[0]}">${s.o[1]}</div>`};
+$('#scen').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)show(+b.dataset.i)});
+show(1);
+
+const BARS=[['Chennai individual profile (fields defined)',157,'157'],['Chennai, visible to the CO',80,'80'],['Janadhikara test site (questions)',116,'116'],['Listing core',44,'44']];
+$('#bars').innerHTML=BARS.map((b,i)=>`<div class="bar"><div class="lab"><span>${b[0]}</span><b>${b[2]}</b></div><div class="track"><em style="width:0" data-w="${b[1]/157*100}"></em></div></div>`).join('');
+const bo=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.querySelectorAll('em').forEach(e=>e.style.width=e.dataset.w+'%');bo.disconnect()}}),{threshold:.3});
+bo.observe($('#bars'));
+document.querySelectorAll('#bars em').forEach((e,i)=>{if(i<3)e.style.background='var(--mute)'});
+
+const Q=[
+['0. Consent','lock',['Notice sent (SMS, WhatsApp or card)','Verbal yes: self or guardian','Consent act and channel','Date and CO']],
+['A. Person and household','',['Household ID, settlement, street','Respondent','Name of member','Relationship to head','Gender','Date of birth or age','Marital status','Status: here, migrated or deceased, with date','Contact number','Own or shared phone']],
+['B. Education and work','',['Highest education','Currently studying','Level of study','Type of institution','Age 6–18: regular, irregular, dropped out or never enrolled','Reason, if not regular','Occupation (multi-select)','Women: working or not','Reason, if not working']],
+['C. Documents held (yes or no)','',['Ration card: name included','Head of the ration card','Aadhaar','Voter ID','Bank account','PAN','Birth certificate','Income certificate','Community certificate','Marriage certificate','e-Shram card','Welfare board registration','Which welfare board','BOCW card']],
+['D. Schemes received','',['One multi-select from the city scheme list']],
+['E. Flags for referral','',['Difficulty walking, seeing, hearing or with self-care','Bedridden or needs care at home','Pregnant or lactating','Under 6: immunisation up to date per MCP card','Under 6: attends Anganwadi or creche','Caregiver working hours','Who cares for young children']],
+['F. Community','dec',['Broad category with "prefer not to say", or not asked at listing: to decide']]];
+$('#qgrid').innerHTML=Q.map(s=>`<div class="qs ${s[1]}"><h3>${s[0]}<span>${s[1]==='lock'?'unlocks the form':s[2].length+(s[2].length===1?' field':' fields')}</span></h3><ul>${s[2].map(f=>`<li>${f}</li>`).join('')}</ul></div>`).join('');
+
+const CV=[
+['Scheme questions Q56–115 (about 60)','Test site','Consolidate','One multi-select from the city scheme list','The scheme-wise eligible list and stage buckets'],
+['Receiving KMUT; other pension; which pension','Chennai','Consolidate','Included in the scheme multi-select','Receipt status for each worked scheme'],
+['Awareness questions Q96–104 (do you know about…)','Test site','Drop','Nothing','No operation reads them'],
+['KMUT beneficiary or bank account number','Chennai','Number to flag','Bank account: yes or no','The number, on the application record when needed'],
+['Pension ID or record number','Chennai','Number to flag','Scheme received','The ID, on the application record for tracking'],
+['UDID number (Q54.2; CBR tab)','Both','Number to flag','Difficulty flag; UDID held is asked in CBR','The number, in the CBR service record'],
+['Document repository: Aadhaar, PAN, passbook, certificates, photo','Chennai','No scans','Nothing','Scans on the application record, deleted after filing'],
+['State the disability (Q53); disability type and severity','Both','Function, not diagnosis','Difficulty walking, seeing, hearing or with self-care','Identification for CBR; assessment in the CBR record'],
+['Terminally ill or bedridden','Chennai','Function, not diagnosis','Bedridden or needs care at home','Identification for elderly care; EVRAT in the ECP record'],
+['Maternity scheme questions Q61–70; pregnant woman flag','Test site','Coarse flag','Pregnant or lactating: yes or no','A timely referral for maternity entitlements'],
+['Place of delivery; immunisation locations Q21–22.2','Test site','Coarse flag','Immunisation up to date per MCP card','A referral to the health linkage'],
+['Religion','Chennai','Drop','Nothing','Asked on a minority scholarship application only'],
+['Community; caste certificate','Both','Decide','Category or nothing; certificate held: yes or no','Screening for SC, ST and BC schemes, per the decision'],
+['Elderly care tab; CBR tab','Chennai','Move to service record','Flags only','The full records, opened on enrolment']];
+const TAGS=['All',...new Set(CV.map(r=>r[2]))];
+let f='All';
+const drawCV=()=>{$('#conv').innerHTML=CV.filter(r=>f==='All'||r[2]===f).map(r=>`<tr><td style="white-space:normal">${r[0]}</td><td>${r[1]}</td><td><span class="tag ${r[2]==='Drop'?'del':''}">${r[2]}</span></td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');document.querySelectorAll('#flt .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===f))};
+$('#flt').innerHTML=TAGS.map(t=>`<button class="chip" data-t="${t}" aria-pressed="false">${t}</button>`).join('');
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){f=b.dataset.t;drawCV()}});
+drawCV();
+
+const DEC=[
+'Adopt one consent per person with five channels: WhatsApp link, missed call, SMS "1", signed or thumbprinted form, photo with form.',
+'Verbal yes unlocks the questionnaire; the consent act must arrive before the visit is closed, or the record is Pending.',
+'Pending records are deleted automatically at 90 days.',
+'Adopt the 44-field listing core as the common core across cities.',
+'Community at listing: (a) broad category with "prefer not to say", or (b) not asked.',
+'Each city names an owner for its scheme list, which drives the scheme multi-select.',
+'Remove now in Chennai: religion, KMUT account number, document repository on the profile.',
+'ID numbers and scans only on application records; scans deleted after filing.',
+'Existing records: notice SMS to every number on file; consent confirmed at the next quarterly visit.',
+'RPs back-check 5% of listed households a quarter; results logged in Pitstops.',
+'TFSS builds as shared core: virtual number (missed call and SMS), WhatsApp template, consent log and status, 90-day deletion, withdrawal tickets.',
+'Notice text and CO script finalised and translated for each city.'];
+
+const OPT=i=>i===4?['Option a','Option b','More deliberation']:['Agree','Revise','More deliberation'];
+const SAYS=[['law','What DPDP asks of us'],['why','How we arrived at this design'],['flow','The consent flow'],['notice','The notice and script'],['proof','Proof'],['form','The listing form'],['store','Where data is held'],['legal','Questions for legal']];
+const TEAMS=['Bangalore','Chennai','Delhi','Mumbai','Bihar','Jharkhand','West Bengal','North East','Eastern U.P.','Odisha','AP / Telangana','TFSS','Philanthropy central data','Other'];
+let R={name:'',team:'',dec:{},say:{},other:''};
+let ref=null,mode='wait',ro=false,tmr=null,busy=false,again=false;
+const st=t=>{$('#j-st').textContent=t};
+const joined=()=>R.name.trim()&&R.team.trim();
+$('#j-team').innerHTML+=TEAMS.map(t=>`<option>${t}</option>`).join('');
+const decH=()=>{$('#dec').innerHTML=DEC.map((d,i)=>{const v=R.dec[i]||{};return `<div class="dl"><p><b>${i+1}.</b> ${d}</p><div class="seg" role="group" aria-label="Decision ${i+1}">${OPT(i).map((k,j)=>`<button data-i="${i}" data-v="${j}" class="${v.v===j?'on':''}" aria-pressed="${v.v===j}">${k}</button>`).join('')}</div><div class="meta"><input type="text" id="c${i}" data-i="${i}" placeholder="Comment (optional)" value="${esc(v.c||'')}" aria-label="Comment on decision ${i+1}"></div></div>`}).join('');tal()};
+const tal=()=>{const n=Object.values(R.dec).filter(v=>v&&v.v!==undefined&&v.v!==null).length;const m=Object.values(R.dec).filter(v=>v&&v.v===2).length;$('#tally').innerHTML=`<span>${n} of ${DEC.length} marked</span><span style="color:var(--mute)">${m} for more deliberation</span>`};
+const sayH=()=>{SAYS.forEach(([id,nm])=>{const sec=document.getElementById(id);if(!sec||sec.querySelector('.say'))return;const w=document.createElement('div');w.className='wrap';w.innerHTML=`<div class="say"><label for="s-${id}">Comment or question on this section</label><textarea id="s-${id}" data-s="${id}" placeholder="Optional"></textarea><label class="more"><input type="checkbox" id="m-${id}" data-m="${id}"> Needs more deliberation</label></div>`;sec.appendChild(w)});};
+const fill=()=>{$('#j-name').value=R.name||$('#j-name').value;const known=TEAMS.includes(R.team);$('#j-team').value=R.team?(known?R.team:'Other'):'';$('#j-other').hidden=!(R.team&&!known)&&$('#j-team').value!=='Other';if(R.team&&!known)$('#j-other').value=R.team;SAYS.forEach(([id])=>{const v=R.say[id]||{};const t=document.getElementById('s-'+id),m=document.getElementById('m-'+id);if(t)t.value=v.t||'';if(m)m.checked=!!v.m});$('#other').value=R.other||'';decH()};
+const flush=async()=>{if(!joined()){st('Enter your name and team, then press Join, to save your responses.');return}
+if(mode==='local'){try{localStorage.setItem('dpdp-s2',JSON.stringify(R))}catch(e){}st('Saved on this device only. Open the link signed in to claude.ai to submit.');return}
+if(mode==='remote'){try{localStorage.setItem('ws-who',JSON.stringify({name:R.name,team:R.team}));localStorage.setItem('ws-'+CFG.session,JSON.stringify(R))}catch(e){}}
+if((mode==='db'&&!ref)||ro||mode==='wait')return;if(busy){again=true;return}busy=true;st('Saving…');
+try{if(mode==='remote')await remote();else await ref.set(JSON.parse(JSON.stringify(R)));st('Saved as '+R.name+', '+R.team+'.')}catch(e){if(e&&e.code==='invalid_argument'){ro=true;st('Your access to this page is view-only, so responses cannot be saved. Ask the facilitator for Contributor access.')}else st('Not saved yet. It will retry on your next change.')}
+busy=false;if(again){again=false;flush()}};
+const CFG=window.WS_CFG;let dev='';
+const remote=async()=>{const r=await fetch(CFG.api+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev,session:CFG.session,name:R.name,team:R.team,payload:R})});if(!r.ok)throw {code:'http'}};
+const pull=async k=>{const r=await fetch(CFG.api+'/responses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:CFG.session,key:k})});if(!r.ok)throw 0;const rows=await r.json();return (rows||[]).map(x=>Object.assign({},x.payload||{},{name:x.name,team:x.team}))};
+let ptm=null;
+const facil=()=>{const f=$('#fac');if(!f)return;f.hidden=false;const go=async k=>{try{const rs=await pull(k);try{localStorage.setItem('ws-fkey',k)}catch(e){}$('#fac-st').textContent='Live: refreshes every 15 seconds.';live(rs);clearInterval(ptm);ptm=setInterval(async()=>{try{live(await pull(k))}catch(e){}},15000)}catch(e){$('#fac-st').textContent='Key not accepted.'}};
+$('#fac-go').addEventListener('click',()=>go($('#fac-k').value.trim()));let k0='';try{k0=localStorage.getItem('ws-fkey')||''}catch(e){}if(k0)go(k0)};
+const queue=()=>{clearTimeout(tmr);tmr=setTimeout(flush,800)};
+$('#dec').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const i=b.dataset.i,j=+b.dataset.v;R.dec[i]=R.dec[i]||{};R.dec[i].v=R.dec[i].v===j?null:j;decH();queue()});
+$('#dec').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!==undefined){R.dec[t.dataset.i]=R.dec[t.dataset.i]||{};R.dec[t.dataset.i].c=t.value;queue()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.s){R.say[t.dataset.s]=R.say[t.dataset.s]||{};R.say[t.dataset.s].t=t.value;queue()}if(t.id==='other'){R.other=t.value;queue()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.m){R.say[t.dataset.m]=R.say[t.dataset.m]||{};R.say[t.dataset.m].m=t.checked;queue()}});
+$('#j-team').addEventListener('change',()=>{$('#j-other').hidden=$('#j-team').value!=='Other'});
+$('#j-go').addEventListener('click',()=>{R.name=$('#j-name').value.trim();R.team=$('#j-team').value==='Other'?$('#j-other').value.trim():$('#j-team').value;if(!joined()){st('Enter both your name and your team.');return}flush();document.getElementById('agenda').scrollIntoView()});
+sayH();decH();
+const live=arr=>{const box=$('#live');box.hidden=false;const rs=arr.filter(r=>r&&r.name);const teams=new Set(rs.map(r=>r.team));
+const rows=DEC.map((d,i)=>{const c=[0,0,0];let cm=0;rs.forEach(r=>{const v=r.dec&&r.dec[i];if(v&&v.v!==null&&v.v!==undefined)c[v.v]++;if(v&&v.c)cm++});const t=c[0]+c[1]+c[2]||1;return `<div class="lv"><span><b>${i+1}.</b> ${OPT(i).map((o,j)=>o+' '+c[j]).join(', ')}${cm?', '+cm+' comments':''}</span><div class="stk">${c.map(x=>`<i style="width:${x/t*100}%"></i>`).join('')}</div></div>`}).join('');
+const sc=SAYS.map(([id,nm])=>{let n=0,m=0;rs.forEach(r=>{const v=r.say&&r.say[id];if(v&&v.t)n++;if(v&&v.m)m++});return `${nm}: ${n} comments, ${m} for more deliberation`}).join('<br>');
+box.innerHTML=`<h3 style="margin-bottom:6px">Live responses, visible only to facilitators</h3><p class="note">${rs.length} participants from ${teams.size} teams.</p>${rows}<p class="note" style="margin-top:14px">${sc}</p>`};
+(async()=>{
+if(CFG.api){mode='remote';try{dev=localStorage.getItem('ws-device')||'';if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));localStorage.setItem('ws-device',dev)}const w=JSON.parse(localStorage.getItem('ws-who')||'null');const x=JSON.parse(localStorage.getItem('ws-'+CFG.session)||'null');if(x)R=Object.assign(R,x);if(w){R.name=R.name||w.name;R.team=R.team||w.team}}catch(e){dev=dev||String(Date.now())}facil();fill();st(joined()?'Joined as '+R.name+', '+R.team+'. Responses save as you go.':'Enter your name and team, then press Join.');return}
+const use=n=>window.claude&&window.claude.use?window.claude.use(n):Promise.resolve(null);
+const [db,user]=await Promise.all([use('db'),use('user')]);
+if(!db||!user){mode='local';try{const x=JSON.parse(localStorage.getItem('dpdp-s2')||'null');if(x)R=Object.assign(R,x)}catch(e){}fill();st(joined()?'Saved on this device only. Open the link signed in to claude.ai to submit.':'Enter your name and team. Responses can only be submitted when signed in to claude.ai.');return}
+const id=await user.id();if(!id){mode='local';st('Sign in to claude.ai to submit responses.');return}
+mode='db';ref=db.doc('responses/'+id);
+try{const me=await user.me();if(me&&me.name&&!$('#j-name').value)$('#j-name').value=me.name}catch(e){}
+try{const snap=await ref.get();if(snap.exists){R=Object.assign(R,snap.data());fill();st('Welcome back, '+R.name+'. Your earlier responses are loaded.')}else st('Enter your name and team, then press Join.')}catch(e){st('Could not load earlier responses.')}
+try{if(await user.canEdit()){db.collection('responses').onSnapshot(q=>live(q.docs.map(d=>d.data()||{})),()=>{})}}catch(e){}
+})();
+
+
+const LN=[
+['Community and rapport',[['Listing is the first contact; the CO has little rapport yet.','The consent act must be light and chosen by the person; the partner’s standing in the settlement carries the trust.'],['Banks and police tell people never to share an OTP. A CO asking for one resembles fraud.','No OTP is shared with the CO. The person acts from their own phone.'],['Voice or video recording is intrusive; signing or thumbprinting meets aversion.','No recording. Signing is one option among five, not the requirement.'],['The demand is ours, not theirs. Unlike a SIM purchase, the person has not asked for anything.','Ask for less: the listing form holds status, not identifiers.']]],
+['CO and operations',[['Most COs are women from the community in their first job.','One procedure for every case; the app shows the status; the CO says "do any one of these".'],['Adults are often away during the day. At about one in two present per visit, three quarterly visits reach about 87%.','No extra visits for consent. Absent members consent remotely or at the next round.'],['Waiting at the door for an act slows the visit.','The verbal yes unlocks the questionnaire; the act must arrive before the visit is closed.'],['Records without proof accumulate.','Pending status, deleted automatically at 90 days.']]],
+['Age and literacy',[['Many elderly people cannot read and may not hold a phone.','Nothing is read out by the respondent. The CO explains; a printed card and paper options exist.'],['Under 18 is a child under the Act, including 16–17-year-olds in the youth vertical.','The guardian’s act covers the children named in the notice. The record is flagged at 18 for the person’s own consent.']]],
+['Phone access',[['About one urban woman in four has no phone of her own (NFHS); the share is higher in settlements and among the elderly.','Two no-phone options are part of the design, not an exception.'],['Phones are often shared, and often held by men.','The form records own or shared phone. A call from a household phone records the respondent only.'],['Feature phones cannot open links.','Missed call and SMS reply work on any phone and cost the person nothing.']]],
+['Legal',[['The Fiduciary carries the burden of proving notice and consent.','The consent log records the act and the order of events, with location.'],['Consent needs a clear affirmative act; silence after an SMS is not consent.','An act from the person is required; an SMS sent after collection is not enough.'],['Withdrawing must be as easy as consenting.','SMS 0 or a missed call to the removal number.'],['The Act has no separate sensitive category; the State’s legitimate use for benefits does not extend to us.','We rely on consent for all data, and reduce risk by holding less.'],['The Foundation is the Data Fiduciary; partners act as processors.','Processor terms go into the partner MoU annexe.']]],
+['Technical',[['SMS from a sender name cannot receive replies.','The notice gives a 10-digit virtual number for the reply.'],['A WhatsApp link identifies the person only if it is unique to them.','One link per person, logged on click.'],['IVR lines and recorded consent are costly to build and store.','IVR dropped. One virtual number handles missed calls and SMS.'],['Stored scans of Aadhaar are the worst exposure in a breach.','Scans only on application records, deleted after filing.']]],
+['Simplicity',[['Two consent procedures, one for listing and one for services, doubled the CO’s work.','One consent per person, covering all stated purposes.'],['Witnessed consent and per-case fallbacks added steps.','Five channels in one list; the person chooses.'],['The law does not require complexity; it requires proof and proportion.','Collect less first. Holding less data protects people more than any form of consent.']]]];
+$('#lens').innerHTML=LN.map((l,i)=>`<button class="chip" aria-pressed="false" data-i="${i}">${l[0]}</button>`).join('');
+const lens=i=>{document.querySelectorAll('#lens .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));$('#lens-out').innerHTML=`<h3 style="margin-bottom:14px">${LN[i][0]}</h3>`+LN[i][1].map(p=>`<div style="padding:10px 0;border-top:1px solid var(--rule)"><p style="margin:0 0 4px;color:var(--mute)">${p[0]}</p><p style="margin:0;font-weight:600">${p[1]}</p></div>`).join('')};
+$('#lens').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)lens(+b.dataset.i)});
+lens(0);
+const ME=[['Biometric','Intrusive; ties consent to Aadhaar infrastructure','Rejected'],['Voice recording','Hard to attribute in a dispute; intrusive','Rejected'],['Video','Intrusive','Rejected'],['OTP shared with the CO','Resembles fraud; needs presence; fails on shared phones','Replaced'],['IVR recorded consent','Cost to build; recordings to store','Dropped'],['Witness OTP for elderly','Added a second person and a second step','Dropped'],['Two consent tiers','Two procedures for the CO','Merged'],['SMS after collection','Consent must come before the first question','Moved to start'],['Signed or thumbprinted form','Aversion for some; cumbersome as the only route','Kept as an option'],['Missed call, SMS "1", WhatsApp link','Free, needs no reading, logged by the operator','Adopted']];
+$('#meth').innerHTML=ME.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td><span class="tag ${/Rejected|Dropped/.test(m[2])?'del':''}">${m[2]}</span></td></tr>`).join('');
+
+const LQ=['Processor terms for partner NGOs: the contract clauses the MoU annexe must carry.','Is a verbal yes followed by a consent act before the visit closes an acceptable sequence?','May a respondent give an absent adult’s roster details, held as Pending for up to 90 days?','Is a photo of the person holding the consent form a valid affirmative act?','Can one notice at listing cover the later application purpose, including ID numbers recorded then?','Do the Fourth Schedule exemptions apply to children’s data in creche, after-school and health work?','Retention periods for each data category.','Treatment of records collected before 13 May 2027.'];
+$('#lq').innerHTML=LQ.map(q=>`<li>${q}</li>`).join('');
+}
+</script>
+</body>
+</html>
