@@ -273,7 +273,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <!-- ===================== CONSENT ===================== -->
 <section class="view" id="v-consent" hidden>
-  <header><h2>Consent</h2><p>How consent is sought, recorded and proved. Please open each item and select Agree, Disagree, Rephrase, Needs discussion or No comment.</p></header>
+  <header><h2>Consent</h2><p>How consent is sought, recorded and proved. Please add a comment if needed; the decisions are in the Decisions tab.</p></header>
   <div class="group">
     <details class="row" open><summary><span class="k">1</span><span class="t">The consent flow at the door<span class="s">Notice, explanation, verbal yes, questions, then the consent act.</span></span></summary><div class="body"><div class="chain"><div><b>Visit</b><span>CO at the household, as part of the regular round</span></div><div><b>Notice sent</b><span>SMS always; WhatsApp to smartphones; card if no phone</span></div><div><b>CO explains</b><span>Three sentences, in her own words</span></div><div><b>Verbal yes</b><span>Unlocks the questionnaire</span></div><div><b>Questionnaire</b><span>44 fields; absent members on the roster as Pending</span></div><div><b>Consent act</b><span>Any one, before the visit is closed</span></div><div class="new"><b>Consented</b><span>Channel and time logged</span></div></div><p>The five channels for the consent act: WhatsApp link, missed call, SMS "1", signed or thumbprinted form, and photo with the form.</p></div></details>
     <details class="row"><summary><span class="k">2</span><span class="t">Consent in different situations<span class="s">Six common situations.</span></span></summary><div class="body"><div class="scroll"><table><thead><tr><th>Situation</th><th>Outcome</th><th>What happens</th></tr></thead><tbody><tr><td>Own smartphone</td><td>Consented by WhatsApp link</td><td>After a verbal yes, the person taps the link sent to their phone.</td></tr><tr><td>Feature phone</td><td>Consented by missed call</td><td>After a verbal yes, the person gives a free missed call from the registered number.</td></tr><tr><td>No phone</td><td>Consented by signed form</td><td>The person signs or thumbprints the printed form, which is photographed.</td></tr><tr><td>Adult not at home</td><td>Pending</td><td>The member consents later by phone or at the next visit. Otherwise the record is deleted at 90 days.</td></tr><tr><td>Child</td><td>Consented by guardian</td><td>The parent's consent covers the children named. At 18 the person is asked for their own consent.</td></tr><tr><td>Declines</td><td>Nothing recorded</td><td>No answers are recorded. The household is counted as declined.</td></tr></tbody></table></div></div></details>
@@ -355,7 +355,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p>This page is the presentation and the working paper for Session 2: Consent and Data Protection in the Urban MIS.</p>
   <ol>
     <li><b>Slides:</b> follow the presentation.</li>
-    <li><b>The Act, Consent, Listing form:</b> open each item and select Agree, Disagree, Rephrase, Needs discussion or No comment.</li>
+    <li><b>The Act, Consent, Listing form:</b> read each item, and add a comment if needed.</li>
     <li><b>Decisions:</b> respond to each of the seven decisions.</li>
     <li><b>Responses:</b> the summary of responses and the decisions recorded.</li>
   </ol>
@@ -456,6 +456,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   
   function secOf(id){return ITEMS[id]?ITEMS[id].sec:id.charAt(0)}
 
+  /* Kind of item, by section. decide: response scale, comment, city note and the moderator's final decision.
+     react: response scale, comment and city note. comment: comment and city note only (reference material).
+     city: city note only. The moderator records a final decision only on 'decide' items. */
+  var MODE={A:'comment',N:'comment',L:'comment',D:'decide',K:'decide'};
+  function modeOf(id){var k=secOf(id); return MODE[k]||(k==='C'?'city':'comment')}
+
   /* ---- tallies ---- */
   function tally(id){
     var t={agree:0,disagree:0,rephrase:0,discuss:0,none:0,a:0,b:0,n:0,c:[]};t.nx=0;
@@ -482,20 +488,20 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     var id=bar.getAttribute('data-id'), r=my[id]||{}, t=tally(id), dec=decisions[id];
     var others=t.c.filter(function(c){return c.u!==uid});
     if(mode==='read'){bar.innerHTML='<div class="tally">'+barHtml(t,id)+'<span>'+tallyText(t,id)+'</span></div>'+(dec&&dec.text?'<div class="dec"><b>Final decision:</b> '+esc(dec.text)+'</div>':'');return}
-    var isC=CITYONLY.indexOf(secOf(id))>=0, cityName=(me&&me.city)||'your city';
-    var h=isC?'':'<div class="rb-row"><span class="lab">Your view</span>'+chOf(id).map(function(c){
+    var md=modeOf(id), isC=md==='city', cityName=(me&&me.city)||'your city';
+    var h=(md==='city'||md==='comment')?'':'<div class="rb-row"><span class="lab">Your view</span>'+chOf(id).map(function(c){
       return '<button type="button" class="ch" data-act="pick" data-v="'+c[0]+'" aria-pressed="'+(r.v===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>';
     if(!isC) h+=r.c?'<div class="mine"><b>'+(r.v==='rephrase'?'Your wording: ':CHS[secOf(id)]?'Reason: ':'Your comment: ')+'</b>'+esc(r.c)+' <button type="button" class="lnk" data-act="comment">Edit</button></div>'
           :'<div class="rb-row"><button type="button" class="lnk" data-act="comment">Add a comment</button></div>';
     var xl='For '+esc(cityName), xb='Write what '+esc(cityName)+' needs';
     h+=r.x?'<div class="mine city"><b>'+xl+': </b>'+esc(r.x)+' <button type="button" class="lnk" data-act="city">Edit</button></div>'
           :'<div class="rb-row"><button type="button" class="lnk" data-act="city">'+(isC?xb:'Add something specific to '+esc(cityName))+'</button></div>';
-    if(seeAll) h+='<div class="tally">'+barHtml(t,id)+'<span>'+(isC?(t.nx?t.nx+' entr'+(t.nx===1?'y':'ies')+' so far':'No entries yet'):tallyText(t,id)+(t.nx?' · '+t.nx+' city request'+(t.nx===1?'':'s'):''))+'</span>'+
+    if(seeAll) h+='<div class="tally">'+barHtml(t,id)+'<span>'+(isC?(t.nx?t.nx+' entr'+(t.nx===1?'y':'ies')+' so far':'No entries yet'):md==='comment'?(t.c.length?t.c.length+' comment'+(t.c.length===1?'':'s'):'No comments yet'):tallyText(t,id)+(t.nx?' · '+t.nx+' city request'+(t.nx===1?'':'s'):''))+'</span>'+
        (others.length?'<button type="button" class="lnk" data-act="toggle">'+(openC[id]?'Hide':'Read')+' '+others.length+' '+(isC?'entr'+(others.length===1?'y':'ies'):'comment'+(others.length===1?'':'s'))+' from others</button>':'')+'</div>';
     if(openC[id]&&others.length) h+='<div class="clist">'+others.map(function(c){
       return '<div><b>'+esc(c.name||'Someone')+'</b> <span>'+esc(c.city||'')+(c.v?' · '+CHN[c.v]:'')+'</span>'+(c.c?'<br>'+esc(c.c):'')+(c.x?'<br><b>For '+esc(c.city||'their city')+':</b> '+esc(c.x):'')+'</div>'}).join('')+'</div>';
     if(dec&&dec.text) h+='<div class="dec"><b>Final decision:</b> '+esc(dec.text)+(mod?' <button type="button" class="lnk" data-act="decide">Edit</button>':'')+'</div>';
-    else if(mod) h+='<div class="rb-row"><button type="button" class="lnk" data-act="decide">Record the final decision (moderator)</button></div>';
+    else if(mod&&md==='decide') h+='<div class="rb-row"><button type="button" class="lnk" data-act="decide">Record the final decision (moderator)</button></div>';
     bar.innerHTML=h;
   }
   function refresh(){
@@ -772,7 +778,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     var nd=Object.keys(decisions).filter(function(k){return decisions[k]&&decisions[k].text}).length;
     $('stats').innerHTML=[[us.length,'people joined'],[resp,'people who responded'],[com,'people who commented'],[nresp,'responses given'],[ncom,'comments written'],[creq.length,'city-specific requests'],[nd,'final decisions recorded']]
       .map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join('');
-    $('chart').innerHTML=['A','N','L','D'].map(function(k){
+    $('chart').innerHTML=['D','K'].map(function(k){
       var t=by[k];
       return '<span>'+SEC[k]+'</span><span class="track">'+(t.n?CH.map(function(c){return t[c[0]]?'<i class="c-'+c[0]+'" style="width:'+(100*t[c[0]]/t.n)+'%" title="'+c[1]+': '+t[c[0]]+'"></i>':''}).join(''):'')+'</span><span>'+(t.n?CH.filter(function(c){return t[c[0]]}).map(function(c){return t[c[0]]+' '+c[1].toLowerCase()}).join(', '):'no responses yet')+'</span>';
     }).join('');
