@@ -254,6 +254,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div class="shead"><span class="eyebrow">Levels proposed</span><h3>Each level sits inside the one before it</h3></div>
       <div class="chain">
         <div><b>City</b><span>1</span></div>
+        <div><b>Zone</b><span>optional</span></div>
         <div><b>Partner</b><span>5</span></div>
         <div><b>Cluster</b><span>groups of settlements</span></div>
         <div><b>Settlement</b><span>109 profiled</span></div>
@@ -473,24 +474,38 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <!-- ===================== LEVELS ===================== -->
 <section class="view" id="v-levels" hidden>
-  <header><h2>Levels of listing</h2><p>Nine levels, each inside the one before it. Click a level to see what it is, how it is defined, who creates it and what has been learned. Counts are examples from one city's first listing.</p></header>
+  <header><h2>Levels of listing</h2><p>Ten levels, each inside the one before it. One of them, the zone, is optional. Click a level to see what it is, how it is defined, who creates it and what has been learned. Counts are examples from one city's first listing.</p></header>
   <div class="group">
     <details class="row"><summary><span class="k">1</span><span class="t">City<span class="s">The whole programme in one city.</span></span><span class="c">1</span></summary><div class="body">
       <p>The top of the tree. All partners, clusters and settlements of the city sit under it. In a shared system for many cities, this is the level that keeps one city's data apart from another's.</p>
       <div class="ask"><b>To decide:</b> covered in Session 2 (one instance or many).</div>
     </div></details>
 
-    <details class="row"><summary><span class="k">2</span><span class="t">Partner organisation<span class="s">The organisation that does the field work, with its staff register.</span></span><span class="c">5</span></summary><div class="body">
+    <details class="row" data-rid="L10"><summary><span class="k">2</span><span class="t">Zone<span class="s">Optional. A group of clusters in one part of the city, for a large city.</span></span><span class="c">optional</span></summary><div class="body">
+      <div class="pair">
+        <div><span class="lab">What it is</span><p>Several clusters grouped into one part of the city. For example North-West and Central in Bengaluru; Central, North and Far South (the outskirts) in Chennai.</p></div>
+        <div><span class="lab">What it is for</span><p>Adding up figures for a part of the city, managing the work, and placing staff at that level. It does not change how listing is done.</p></div>
+      </div>
+      <ul>
+        <li>Each city decides whether it needs zones, from its size and the way it manages the work.</li>
+        <li>A zone need not match an official zone of the city corporation. It is our own grouping of clusters.</li>
+        <li>It can be introduced later. The levels below it stay as they are; each cluster is simply given a zone.</li>
+      </ul>
+      <div class="from"><b>From experience:</b> the listing system used so far has no zone level, though teams already speak of zones when they plan and review.</div>
+      <div class="ask"><b>For discussion:</b> keep the zone as an optional level between the city and the cluster, which a city can switch on when it needs it.</div>
+    </div></details>
+
+    <details class="row"><summary><span class="k">3</span><span class="t">Partner organisation<span class="s">The organisation that does the field work, with its staff register.</span></span><span class="c">5</span></summary><div class="body">
       <p>Each partner is registered with its staff: field workers (called Community Organisers in some cities), their supervisors (Area Coordinators), the MIS coordinator and the manager. Every street is later allotted to one field worker from this register.</p>
       <ul><li>A partner sees only its own data.</li><li>When a staff member leaves, the streets are moved to the new person; the records stay where they are.</li></ul>
     </div></details>
 
-    <details class="row"><summary><span class="k">3</span><span class="t">Cluster<span class="s">A group of nearby settlements, for supervision and planning.</span></span><span class="c">groups</span></summary><div class="body">
+    <details class="row"><summary><span class="k">4</span><span class="t">Cluster<span class="s">A group of nearby settlements, for supervision and planning.</span></span><span class="c">groups</span></summary><div class="body">
       <p>A cluster groups settlements that are close to each other, usually under one partner. It is used for supervision, reporting, and for cluster-level planning: which services are missing across the area, which programmes fit.</p>
       <div class="from"><b>From experience:</b> what is learned in the settlement profiles (services, amenities, vulnerabilities) is the input for cluster-level planning.</div>
     </div></details>
 
-    <details class="row"><summary><span class="k">4</span><span class="t">Settlement<span class="s">The place as people and government know it. Profiled before any decision to work there.</span></span><span class="c">109 profiled</span></summary><div class="body">
+    <details class="row"><summary><span class="k">5</span><span class="t">Settlement<span class="s">The place as people and government know it. Profiled before any decision to work there.</span></span><span class="c">109 profiled</span></summary><div class="body">
       <div class="pair">
         <div><span class="lab">What it is</span><p>A whole settlement with its housing, land, services, civic amenities and history. It may be an "unreached" settlement by the city's own definition.</p></div>
         <div><span class="lab">How it is recorded</span><p>One profile per settlement, from a walk through the settlement and a group discussion with residents, plus official lists.</p></div>
@@ -512,7 +527,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div class="ask"><b>To decide:</b> a short common core for the settlement profile, with the rest left to each city.</div>
     </div></details>
 
-    <details class="row"><summary><span class="k">5</span><span class="t">Intervention unit<span class="s">The part of the settlement where we actually work, with a boundary.</span></span><span class="c">50 chosen</span></summary><div class="body">
+    <details class="row"><summary><span class="k">6</span><span class="t">Intervention unit<span class="s">The part of the settlement where we actually work, with a boundary.</span></span><span class="c">50 chosen</span></summary><div class="body">
       <div class="pair">
         <div><span class="lab">What it is</span><p>A working area defined by the project. It may be a whole settlement, a part of a large one, or a few small settlements together.</p></div>
         <div><span class="lab">How it is defined</span><p>Operationally, on the ground: need and vulnerability, what is doable, a known area name, a natural boundary, people living in a similar condition, convenience of coverage.</p></div>
@@ -534,7 +549,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div class="ask"><b>To decide:</b> keep the intervention unit as a level in every city. Where the whole settlement is taken, the unit is simply equal to the settlement.</div>
     </div></details>
 
-    <details class="row"><summary><span class="k">6</span><span class="t">Street<span class="s">One street or lane inside the unit, from one landmark to another, with an order and an owner.</span></span><span class="c">874</span></summary><div class="body">
+    <details class="row"><summary><span class="k">7</span><span class="t">Street<span class="s">One street or lane inside the unit, from one landmark to another, with an order and an owner.</span></span><span class="c">874</span></summary><div class="body">
       <div class="pair">
         <div><span class="lab">What it is</span><p>The smallest area unit. It can be a formal street, a lane, or a stretch the project itself defines where there is no clear name or end.</p></div>
         <div><span class="lab">How it is defined</span><p>By a starting point and an ending point that are landmarks: a shop, a temple or church corner, a transformer, a junction. Drawn as a line on the map.</p></div>
@@ -556,7 +571,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div class="ask"><b>To decide:</b> every city writes its own definition of a street, and uses start point, end point, order and one field worker as the common fields.</div>
     </div></details>
 
-    <details class="row"><summary><span class="k">7</span><span class="t">Household<span class="s">One family living at one address.</span></span><span class="c">29,770</span></summary><div class="body">
+    <details class="row"><summary><span class="k">8</span><span class="t">Household<span class="s">One family living at one address.</span></span><span class="c">29,770</span></summary><div class="body">
       <span class="lab">What is recorded</span>
       <ul>
         <li>Status of the house and willingness of the family: the two answers at the door.</li>
@@ -575,7 +590,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div class="ask"><b>To decide:</b> a common definition of household, the six-month rule, and one common list of house statuses.</div>
     </div></details>
 
-    <details class="row"><summary><span class="k">8</span><span class="t">Person<span class="s">Each member of the household.</span></span><span class="c">67,621</span></summary><div class="body">
+    <details class="row"><summary><span class="k">9</span><span class="t">Person<span class="s">Each member of the household.</span></span><span class="c">67,621</span></summary><div class="body">
       <span class="lab">What is recorded</span>
       <ul>
         <li>Name as on documents, date of birth, gender, marital status, community.</li>
@@ -587,7 +602,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div class="ask"><b>To decide:</b> the minimum for a person record. A workable minimum is name, date of birth and gender.</div>
     </div></details>
 
-    <details class="row"><summary><span class="k">9</span><span class="t">Papers and schemes<span class="s">What each person or household holds, and what they are eligible for.</span></span><span class="c">from config</span></summary><div class="body">
+    <details class="row"><summary><span class="k">10</span><span class="t">Papers and schemes<span class="s">What each person or household holds, and what they are eligible for.</span></span><span class="c">from config</span></summary><div class="body">
       <p>Papers (Aadhaar, ration card, bank account, certificates) and schemes (health insurance, pensions) are not typed into the forms. They are kept as a list in the configuration: who the paper applies to, which papers a scheme needs, how many days it usually takes.</p>
       <ul>
         <li>The line list answers "who has what". The configuration answers "who should have what". The gap between the two is the work.</li>
@@ -1196,7 +1211,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <section class="view" id="v-decisions" hidden>
   <header><h2>To decide in this session</h2><p>The agenda asks for one decision: the common listing hierarchy. These are the points inside it, each with what we propose.</p></header>
   <div class="group">
-    <details class="row" open><summary><span class="k">1</span><span class="t">The common levels<span class="s">Proposed: City, Partner, Cluster, Settlement, Intervention unit, Street, Household, Person; papers and schemes attached to the person or the household.</span></span></summary><div class="body"><p>A city may use its own word for a level (basti, slum, ward cluster). The levels and their order stay the same, so that figures can be added up across cities.</p></div></details>
+    <details class="row" open><summary><span class="k">1</span><span class="t">The common levels<span class="s">Proposed: City, Zone (optional), Partner, Cluster, Settlement, Intervention unit, Street, Household, Person; papers and schemes attached to the person or the household.</span></span></summary><div class="body"><p>A city may use its own word for a level (basti, slum, ward cluster). The levels and their order stay the same, so that figures can be added up across cities.</p></div></details>
     <details class="row"><summary><span class="k">2</span><span class="t">Intervention unit as a level<span class="s">Proposed: yes, in every city.</span></span></summary><div class="body"><p>Where a city takes whole settlements, the unit equals the settlement and costs nothing extra. Where a settlement is taken partly, it is the only record of which part.</p></div></details>
     <details class="row"><summary><span class="k">3</span><span class="t">Operational definitions<span class="s">Proposed: each city writes one page defining intervention unit, street and household, before listing starts.</span></span></summary><div class="body"><p>Common fields for a street: name, start point, end point, order, one field worker, approval. Common rule for a household: one family at one address; members who have stayed six months or more.</p></div></details>
     <details class="row"><summary><span class="k">4</span><span class="t">One set of status words<span class="s">Proposed: the same lists in all cities for house status, willingness, documentation status and validation status.</span></span></summary><div class="body"><p>A city can ask for a new status through the change process (Session 9). It is then added for everyone.</p></div></details>
@@ -1404,8 +1419,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
   /* ---- register the items people can respond to ---- */
   [['levels','L'],['principles','P'],['steps','S'],['decisions','D'],['city','C'],['instructions','F'],['profiles','R'],['qintro','N'],['assess','A'],['qdecisions','E']].forEach(function(p){
-    [].forEach.call(document.querySelectorAll('#v-'+p[0]+' details.row'),function(d,i){
-      var id=p[1]+(i+1), t=d.querySelector('summary .t'), title=t?t.childNodes[0].textContent.trim():id;
+    var seq=0;   /* a row added later carries data-rid, so the ids of the rows after it do not shift */
+    [].forEach.call(document.querySelectorAll('#v-'+p[0]+' details.row'),function(d){
+      var id=d.getAttribute('data-rid')||(p[1]+(++seq)), t=d.querySelector('summary .t'), title=t?t.childNodes[0].textContent.trim():id;
       ITEMS[id]={title:title,sec:p[1]};
       var m=document.createElement('span');m.className='mark done';m.setAttribute('data-done',id);m.hidden=true;m.textContent='✓';
       t.parentNode.insertBefore(m,t.nextSibling);
