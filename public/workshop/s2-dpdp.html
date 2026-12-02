@@ -165,6 +165,15 @@ footer{font-size:13px;color:var(--mute)}
 .join select option{color:#0d1020}
 .join .btn{background:var(--cob)}
 .join .st2{font-size:14px;opacity:.85;flex-basis:100%}
+.join a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.join .btn.ghost{background:transparent;color:inherit;border:1px solid #ffffff77}
+details.fold{margin-top:22px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+details.fold>summary{cursor:pointer;padding:14px 18px;font-weight:600;color:var(--cobt);list-style:none;min-height:44px;display:flex;align-items:center;gap:10px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"+";font:700 20px/1 "Space Grotesk",sans-serif;width:18px}
+details.fold[open]>summary::before{content:"\2212"}
+details.fold>summary:focus-visible{outline:3px solid var(--cobt);outline-offset:2px;border-radius:12px}
+details.fold>.fold-body{padding:4px 18px 20px}
 .say{margin-top:22px;border-top:1px dashed var(--rule);padding-top:16px;display:grid;gap:8px}
 .say label{font-weight:600;font-size:15px}
 textarea{font:16px/1.45 Inter,sans-serif;min-height:76px;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);width:100%;resize:vertical}
@@ -251,6 +260,7 @@ textarea:focus-visible{outline:3px solid var(--cobt);outline-offset:1px}
   <select id="j-team" aria-label="Your team"><option value="">Your team</option></select>
   <input type="text" id="j-other" placeholder="Team name" aria-label="Other team" hidden>
   <button class="btn" id="j-go">Join</button>
+  <a class="btn ghost" href="#decide">Go to decisions</a>
   <div class="st2" id="j-st">Your name, team and responses are saved for the session facilitators, who will see them with your name.</div>
 </div></section>
 
@@ -289,6 +299,7 @@ textarea:focus-visible{outline:3px solid var(--cobt);outline-offset:1px}
 <section class="band alt" id="why"><div class="wrap">
   <h2>How we arrived at this design</h2>
   <p class="lede">The starting proposal was an OTP sent to each person and shared with the CO. Each constraint below changed it. Select a lens to see the constraint and the response.</p>
+  <details class="fold"><summary>Show the constraints and the methods considered</summary><div class="fold-body">
   <div class="scen" id="lens" role="group" aria-label="Lenses"></div>
   <div class="two" style="align-items:start">
     <div class="rule" id="lens-out" aria-live="polite"></div>
@@ -297,6 +308,7 @@ textarea:focus-visible{outline:3px solid var(--cobt);outline-offset:1px}
       <div class="scroll"><table class="stack"><thead><tr><th>Method</th><th>Problem found</th><th>Outcome</th></tr></thead><tbody id="meth"></tbody></table></div>
     </div>
   </div>
+  </div></details>
 </div></section>
 
 <section class="band" id="flow"><div class="wrap">
@@ -362,12 +374,13 @@ textarea:focus-visible{outline:3px solid var(--cobt);outline-offset:1px}
   <p class="lede">Each removed or changed question was checked against the operation that reads it. The operation keeps what it needs; the form stops collecting what it does not.</p>
   <div class="bars" id="bars"></div>
   <div class="qgrid" id="qgrid"></div>
-  <h3 style="margin-top:34px">How each question changed</h3>
+  <details class="fold"><summary>Show how each of the 157 questions changed</summary><div class="fold-body">
   <div class="filters" id="flt" role="group" aria-label="Filter by change"></div>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Current question</th><th>Site</th><th>Change</th><th>Listing form now records</th><th>The operation still gets</th></tr></thead>
     <tbody id="conv"></tbody>
   </table></div>
+  </div></details>
 </div></section>
 
 <section class="band" id="store"><div class="wrap">
