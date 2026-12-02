@@ -194,6 +194,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .rb .mine.city{background:var(--amber-soft)}
 .notice{background:var(--amber-soft);border-radius:6px;padding:8px 12px;font-size:.9rem}
 .dlg select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.lk{display:flex;gap:6px;margin-top:5px}
+.lkb{font:inherit;font-size:.74rem;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.lkb[aria-pressed="true"]{border-color:var(--teal);color:var(--teal);font-weight:600}
 .sumtext{white-space:pre-wrap;font-size:.92rem;max-width:75ch}
 @media (max-width:600px){.brand span{display:none}.me{padding:2px 0 0;font-size:.74rem}.me button{padding:3px 8px;font-size:.74rem}}
 </style>
@@ -1272,7 +1275,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <li><b>Levels, Principles, Steps, Field-level instructions, To decide:</b> tap a row to open it. At the bottom of each row you can choose Agree, Disagree, Rephrase, Needs discussion or No comment, and add a comment.</li>
     <li><b>Questions:</b> pick a form, open a block, then tap a question to see its meaning, options and why we ask. You can respond to each question in the same way. A question marked <span class="mark dp">DPDP</span> may need to be reconsidered under the data protection Act; tap it to read why.</li>
     <li><b>Your city:</b> if something should be different in your city (a local name, an option, a language, a colour), write it in the "Your city" tab, or on any row with "Add something specific to your city". It is recorded against your city.</li>
-    <li><b>Comments of others</b> stay folded. Tap the comments link on an item to read them before you write.</li>
+    <li><b>What others said</b> stays folded. Tap "See how everyone responded" on an item to see the counts and the comments, and to like or dislike a comment.</li>
     <li><b>Responses</b> shows the counts, the chart, the summary and the final decisions recorded by the moderator.</li>
   </ol>
   <p class="note">You can change a response at any time. An item you have responded to shows a small tick.</p>
@@ -1397,7 +1400,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   var HASH={L:'levels',P:'principles',S:'steps',D:'decisions',q:'questions',C:'city',F:'instructions',R:'profiles',N:'qintro',A:'assess',E:'qdecisions'};
   var ITEMS={};           // id -> {title, sec}
   var me=null, uid=null, mod=false, mode='wait';   // mode: wait | db | local | read
-  var my={}, all={}, decisions={}, people={}, summary=null, openC={};
+  var my={}, likes={}, all={}, decisions={}, people={}, summary=null, openC={}, tallyOk=false, facRows=null;
   var db=null, sample=null, CFG=window.WS_CFG||null, seeAll=true, fkey='', email='', mobile='';
   var TEAMS=['Bangalore','Chennai','Delhi','Mumbai','Bihar','Jharkhand','West Bengal','North East','Eastern U.P.','Odisha','AP / Telangana','TFSS','Philanthropy central data','Other'];
 
@@ -1425,6 +1428,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     });
     return t;
   }
+  function likeCount(id,u){
+    var k=id+'~'+u, up=0, down=0;
+    Object.keys(all).forEach(function(w){var v=all[w]&&all[w].likes&&all[w].likes[k]; if(v===1) up++; else if(v===-1) down++});
+    return {up:up,down:down};
+  }
   function barHtml(t){
     if(!t.n) return '';
     return '<span class="bar5">'+CH.map(function(c){return t[c[0]]?'<i class="c-'+c[0]+'" style="width:'+(100*t[c[0]]/t.n)+'%"></i>':''}).join('')+'</span>';
@@ -1446,10 +1454,18 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
           :'<div class="rb-row"><button type="button" class="lnk" data-act="comment">Add a comment</button></div>';
     h+=r.x?'<div class="mine city"><b>For '+esc(cityName)+': </b>'+esc(r.x)+' <button type="button" class="lnk" data-act="city">Edit</button></div>'
           :'<div class="rb-row"><button type="button" class="lnk" data-act="city">'+(isC?'Write what '+esc(cityName)+' needs':'Add something specific to '+esc(cityName))+'</button></div>';
-    if(seeAll) h+='<div class="tally">'+barHtml(t)+'<span>'+(isC?(t.nx?t.nx+' entr'+(t.nx===1?'y':'ies')+' so far':'No entries yet'):tallyText(t)+(t.nx?' · '+t.nx+' city request'+(t.nx===1?'':'s'):''))+'</span>'+
-       (others.length?'<button type="button" class="lnk" data-act="toggle">'+(openC[id]?'Hide':'Read')+' '+others.length+' '+(isC?'entr'+(others.length===1?'y':'ies'):'comment'+(others.length===1?'':'s'))+' from others</button>':'')+'</div>';
-    if(openC[id]&&others.length) h+='<div class="clist">'+others.map(function(c){
-      return '<div><b>'+esc(c.name||'Someone')+'</b> <span>'+esc(c.city||'')+(c.v?' · '+CHN[c.v]:'')+'</span>'+(c.c?'<br>'+esc(c.c):'')+(c.x?'<br><b>For '+esc(c.city||'their city')+':</b> '+esc(c.x):'')+'</div>'}).join('')+'</div>';
+    if(seeAll){
+      var nO=others.length, lab=isC?(t.nx+' entr'+(t.nx===1?'y':'ies')):(t.n+' response'+(t.n===1?'':'s')+(nO?', '+nO+' comment'+(nO===1?'':'s'):''));
+      h+='<div class="rb-row"><button type="button" class="lnk" data-act="toggle">'+(openC[id]?'Hide':'See')+' how everyone responded ('+lab+')</button></div>';
+      if(openC[id]){
+        if(!isC) h+='<div class="tally">'+barHtml(t)+'<span>'+tallyText(t)+(t.nx?' · '+t.nx+' city request'+(t.nx===1?'':'s'):'')+'</span></div>';
+        h+=nO?'<div class="clist">'+others.map(function(c){
+          var k=likeCount(id,c.u), mine=likes[id+'~'+c.u]||0;
+          return '<div><b>'+esc(c.name||'A participant')+'</b> <span>'+esc(c.city||'')+(c.v?' · '+CHN[c.v]:'')+'</span>'+(c.c?'<br>'+esc(c.c):'')+(c.x?'<br><b>For '+esc(c.city||'their city')+':</b> '+esc(c.x):'')+
+            '<span class="lk"><button type="button" class="lkb" data-act="like" data-u="'+esc(c.u)+'" data-s="1" aria-pressed="'+(mine===1)+'">Like'+(k.up?' '+k.up:'')+'</button><button type="button" class="lkb" data-act="like" data-u="'+esc(c.u)+'" data-s="-1" aria-pressed="'+(mine===-1)+'">Dislike'+(k.down?' '+k.down:'')+'</button></span></div>'}).join('')+'</div>'
+          :'<p class="note">No comments from others yet.</p>';
+      }
+    }
     if(dec&&dec.text) h+='<div class="dec"><b>Final decision:</b> '+esc(dec.text)+(mod?' <button type="button" class="lnk" data-act="decide">Edit</button>':'')+'</div>';
     else if(mod) h+='<div class="rb-row"><button type="button" class="lnk" data-act="decide">Record the final decision (moderator)</button></div>';
     bar.innerHTML=h;
@@ -1470,7 +1486,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     var b=e.target.closest('[data-act]'); if(!b) return;
     var bar=b.closest('.rb'); if(!bar) return;
     var id=bar.getAttribute('data-id'), act=b.getAttribute('data-act');
-    if(act==='toggle'){openC[id]=!openC[id];fill(bar);return}
+    if(act==='toggle'){openC[id]=!openC[id];fill(bar);if(openC[id]&&mode==='remote'&&me)pullTally();return}
+    if(act==='like'){ if(needJoin()) return; var lk=id+'~'+b.getAttribute('data-u'), s=+b.getAttribute('data-s'); if(likes[lk]===s) delete likes[lk]; else likes[lk]=s; saveMine(); fill(bar); return }
     if(act==='decide'){ if(mod) openCom(id,'decision'); return }
     if(needJoin()) return;
     if(act==='pick'){
@@ -1519,7 +1536,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     if(err){$('r-err').textContent=err;$('r-err').hidden=false;return}
     p.at=new Date().toISOString();
     store.register(p).then(function(){
-      me=p; $('dreg').close(); $('joinbtn').hidden=true; showMe();
+      me=p; $('dreg').close(); if(mode==='remote') pullTally(); $('joinbtn').hidden=true; showMe();
       $('w-h').textContent='Welcome, '+p.name; $('dwel').showModal(); refresh();
     }).catch(function(er){$('r-err').textContent='Could not save: '+((er&&er.message)||'please try again.');$('r-err').hidden=false});
   });
@@ -1532,7 +1549,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   /* ---- saving my responses: one write at a time ---- */
   var timer=null, busy=false, dirty=false;
   function saveMine(){
-    if(uid&&me) all[uid]={name:me.name,city:me.city,items:my};
+    if(uid&&me) all[uid]={name:me.name,city:me.city,items:my,likes:likes};
     dirty=true; clearTimeout(timer); timer=setTimeout(flush,500);
   }
   function flush(){
@@ -1547,12 +1564,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   var store={
     register:function(p){
       if(mode==='remote'){ email=p.email; mobile=p.mobile; try{localStorage.setItem('ws-who',JSON.stringify({name:p.name,team:p.city}));localStorage.setItem('ws-contact',JSON.stringify({email:p.email,mobile:p.mobile}))}catch(e){} return remoteSave(p) }
-      if(mode==='db') return db.doc('people/'+uid).set(p).then(function(){return db.doc('responses/'+uid).set({name:p.name,city:p.city,items:my,at:p.at})});
+      if(mode==='db') return db.doc('people/'+uid).set(p).then(function(){return db.doc('responses/'+uid).set({name:p.name,city:p.city,items:my,likes:likes,at:p.at})});
       return Promise.reject({message:'this account cannot join the session.'});
     },
     saveMine:function(){
       if(mode==='remote') return remoteSave();
-      if(mode==='db') return db.doc('responses/'+uid).set({name:me.name,city:me.city,items:my,at:new Date().toISOString()});
+      if(mode==='db') return db.doc('responses/'+uid).set({name:me.name,city:me.city,items:my,likes:likes,at:new Date().toISOString()});
       return Promise.reject({code:'not_connected'});
     },
     saveDecision:function(id,text){
@@ -1578,16 +1595,26 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   /* ---- workshop site: one row per device per session, saved through the site's own API ---- */
   function remoteSave(p){
     var w=p||me;
-    var payload={v:1,items:my,email:email,mobile:mobile,at:new Date().toISOString()};
+    var payload={v:1,items:my,likes:likes,email:email,mobile:mobile,at:new Date().toISOString()};
     if(mod) payload.decisions=decisions;
     if(JSON.stringify(payload).length>95000) return Promise.reject({code:'too long: please shorten some comments'});
-    try{localStorage.setItem('ws-'+CFG.session,JSON.stringify({items:my,email:email,mobile:mobile,joined:true,decisions:mod?decisions:undefined}))}catch(e){}
+    try{localStorage.setItem('ws-'+CFG.session,JSON.stringify({items:my,likes:likes,email:email,mobile:mobile,joined:true,decisions:mod?decisions:undefined}))}catch(e){}
     return fetch(CFG.api+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:uid,session:CFG.session,name:w.name,team:w.city,payload:payload})})
       .then(function(r){ if(!r.ok) throw {code:'http '+r.status}; note('Saved as '+w.name+', '+w.city+'.') });
   }
   function pull(k){
     return fetch(CFG.api+'/responses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:CFG.session,key:k})})
       .then(function(r){ if(!r.ok) throw 0; return r.json() });
+  }
+  function pullTally(){
+    return fetch(CFG.api+'/tally',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:CFG.session,device:uid})})
+      .then(function(r){ if(!r.ok) throw 0; return r.json() })
+      .then(function(rows){
+        var n={};
+        (rows||[]).forEach(function(x){ if(!x||x.me) return; n[x.id]={name:'',city:x.team,items:x.items||{},likes:x.likes||{}} });
+        if(me) n[uid]={name:me.name,city:me.city,items:my,likes:likes};
+        all=n; tallyOk=true; seeAll=true; refresh();
+      }).catch(function(){});
   }
   function applyRows(rows){
     var n={}, dec={}, ppl={};
@@ -1597,9 +1624,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       ppl['r'+i]={name:x.name,city:x.team,email:p.email||'',mobile:p.mobile||''};
       if(p.decisions&&!mine) Object.keys(p.decisions).forEach(function(id){var d=p.decisions[id]; if(d&&(!dec[id]||String(d.at)>String(dec[id].at))) dec[id]=d});
     });
-    if(me) n[uid]={name:me.name,city:me.city,items:my};
+    if(me) n[uid]={name:me.name,city:me.city,items:my,likes:likes};
     Object.keys(decisions).forEach(function(id){var d=decisions[id]; if(d&&(!dec[id]||String(d.at)>=String(dec[id].at))) dec[id]=d});
-    all=n; decisions=dec; people=ppl; refresh();
+    facRows=(rows||[]).map(function(x){return {name:x.name,city:x.team,items:(x.payload||{}).items||{}}});
+    if(!tallyOk) all=n; decisions=dec; people=ppl; refresh();
   }
   var ptm=null;
   function useKey(k,quiet){
@@ -1624,18 +1652,19 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     c.parentNode.insertBefore(sel,c); c.hidden=true; c.placeholder='Name of your city or team';
     sel.addEventListener('change',function(){c.hidden=sel.value!=='Other'; c.value=sel.value==='Other'?'':sel.value});
     if(who){$('r-name').value=who.name||''; if(TEAMS.indexOf(who.team)>=0&&who.team!=='Other'){sel.value=who.team;c.value=who.team}else if(who.team){sel.value='Other';c.hidden=false;c.value=who.team}}
-    if(x){my=x.items||{};email=x.email||'';mobile=x.mobile||'';if(x.decisions)decisions=x.decisions;$('r-email').value=email;$('r-mobile').value=mobile}
+    if(x){my=x.items||{};likes=x.likes||{};email=x.email||'';mobile=x.mobile||'';if(x.decisions)decisions=x.decisions;$('r-email').value=email;$('r-mobile').value=mobile}
     var ct=null; try{ct=JSON.parse(localStorage.getItem('ws-contact')||'null')}catch(e){}
     if(ct&&!email){email=ct.email||'';mobile=ct.mobile||'';$('r-email').value=email;$('r-mobile').value=mobile}
     if(who&&who.name&&who.team&&email&&mobile&&!(x&&x.joined)){x=x||{};x.joined=true}
-    if(who&&who.name&&who.team&&x&&x.joined){me={name:who.name,city:who.team,email:email,mobile:mobile};all[uid]={name:me.name,city:me.city,items:my}}
+    if(who&&who.name&&who.team&&x&&x.joined){me={name:who.name,city:who.team,email:email,mobile:mobile};all[uid]={name:me.name,city:me.city,items:my,likes:likes}}
     $('fac').hidden=false;
     $('r-note').textContent='What is stored: these four details and your responses. During the session they are seen by the facilitators only. They are used only for this workshop.';
     $('r-citylab').textContent='City or team';
     $('fac-go').onclick=function(){var k=$('fac-k').value.trim(); if(k) useKey(k)};
     var k0=''; try{k0=localStorage.getItem('ws-fkey')||''}catch(e){}
     if(k0) useKey(k0,true);
-    showMe(); if(!me) openReg(); refresh();
+    showMe(); if(!me) openReg(); else pullTally(); refresh();
+    setInterval(function(){ if(me&&!document.hidden&&tallyOk) pullTally() },30000);
   }
   function startDb(){
     mode='db';
@@ -1646,8 +1675,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     }).catch(function(){clearTimeout(t); showMe(); openReg()});
     db.collection('responses').onSnapshot(function(q){
       var n={}; q.docs.forEach(function(d){n[d.id]=d.data()||{}});
-      if(n[uid]&&!dirty&&!busy) my=n[uid].items||{};
-      if(uid&&me) n[uid]={name:me.name,city:me.city,items:my};
+      if(n[uid]&&!dirty&&!busy){my=n[uid].items||{};likes=n[uid].likes||{}}
+      if(uid&&me) n[uid]={name:me.name,city:me.city,items:my,likes:likes};
       all=n; refresh();
     },function(e){note('Responses of others could not be loaded ('+e.code+').')});
     db.collection('decisions').onSnapshot(function(q){var n={};q.docs.forEach(function(d){n[d.id]=d.data()||{}});decisions=n;refresh()},function(){});
@@ -1709,7 +1738,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     $('modonly').hidden=!mod;
     if(mod){
       var lines=[];
-      us.forEach(function(u){var it=(all[u].items)||{};Object.keys(it).forEach(function(id){var r=it[id]; if(r.c||r.v||r.x) lines.push([all[u].name,all[u].city,ITEMS[id]?ITEMS[id].title:id,CHN[r.v]||'',(r.c||'')+(r.x?(r.c?' | ':'')+'For city: '+r.x:'')])})});
+      (facRows||us.map(function(u){return all[u]})).forEach(function(w){var it=(w.items)||{};Object.keys(it).forEach(function(id){var r=it[id]; if(r.c||r.v||r.x) lines.push([w.name,w.city,ITEMS[id]?ITEMS[id].title:id,CHN[r.v]||'',(r.c||'')+(r.x?(r.c?' | ':'')+'For city: '+r.x:'')])})});
       $('allc').innerHTML=lines.length?lines.map(function(l){return '<tr>'+l.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="5">No responses yet.</td></tr>';
       var pk=Object.keys(people);
       $('ppl').innerHTML=pk.length?pk.map(function(k){var p=people[k];return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.city)+'</td><td>'+esc(p.email)+'</td><td>'+esc(p.mobile)+'</td></tr>'}).join(''):'<tr><td colspan="4">Nobody has joined yet.</td></tr>';
