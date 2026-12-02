@@ -1,0 +1,63 @@
+/* Urban MIS Workshop: one plain, formal style for every workshop page.
+   Loaded by each page with <link rel="stylesheet" href="/workshop/workshop.css"> (nav.js adds it if missing).
+   Selectors start with "html" so they win over each page's own styles, wherever those are placed.
+   Palette: white, near-black text, grey rules, one dark navy accent. System fonts. Light mode only. */
+
+html:root{
+  color-scheme:light;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --accent:#1f3a5f; --text:#1b1b1b; --sub:#555555; --hair:#d0d0d0; --tint:#f4f4f4;
+  /* session pages */
+  --bg:#ffffff; --surface:#ffffff; --ink:var(--text); --head:#111111; --muted:var(--sub); --line:var(--hair);
+  --teal:var(--accent); --teal-soft:var(--tint); --navy:var(--accent); --navy-soft:var(--tint);
+  --amber:var(--text); --amber-soft:var(--tint); --rule:var(--hair);
+  --display:var(--font); --body:var(--font);
+  /* landing, holding and summary pages */
+  --cob:var(--accent); --cobt:var(--accent); --pale:var(--tint); --mute:var(--sub); --card:#ffffff;
+  --ok:#2f5d3a; --no:#8a2b2b; --pend:var(--text); --pendp:var(--tint);
+}
+
+/* type: one family, modest weights, no letter-spacing tricks */
+html body{font-family:var(--font);color:var(--text);background:#ffffff}
+html body :is(h1,h2,h3,h4,.brand b,.s b,.s em,.one,.d2 b,.dec b,.wleft b,.stats b,.wv,.wsmenu-h b){font-family:var(--font);letter-spacing:0}
+html body :is(h1,h2,h3,h4){font-weight:600}
+html body h1{font-size:clamp(24px,3.6vw,30px);line-height:1.25}
+html body .slide h3{font-size:clamp(1.15rem,2.6vw,1.6rem)}
+html body a{color:var(--accent)}
+
+/* headers: white with a hairline, not a coloured band */
+html body .top{background:#ffffff;color:var(--text);border-bottom:1px solid var(--hair);padding:26px 0 18px}
+html body .top a{color:var(--accent);opacity:1}
+html body .top p,html body .top .tm{color:var(--sub);opacity:1}
+html body .rule{height:1px;background:var(--hair)}
+html body .shead{border-bottom:1px solid var(--hair)}
+html body .view>header h2{border-bottom:0;padding-bottom:0}
+html body .tabs a[aria-current="page"]{color:var(--text);border-bottom-color:var(--text)}
+
+/* boxes: hairline borders, small corners, no tints except a single light grey for notes */
+html body :is(.card,a.s,div.s,details.row,.scroll,.stats div,.stage,dialog,.wrow){border-radius:3px;box-shadow:none}
+html body a.s:hover,html body a.s:focus-visible{border-color:var(--text)}
+html body :is(.wel,.dec,.one,.ai,.ask,.from,.notice,.dpbox,.mine,.mine.city){background:var(--tint);border-radius:3px;color:var(--text)}
+html body :is(.ask,.from,.notice,.dec,.dpbox,.ai) b{color:var(--text)}
+html body .cols>div{border-left:1px solid var(--hair)}
+html body .chain div,html body .chain div.new{background:#ffffff;border:1px solid var(--hair);border-radius:3px}
+html body :is(.tag,.tag.ask,.tag.list,.tag.see,.tag.auto,.tag.team,.mark,.mark.done,.mark.dp){background:var(--tint);color:var(--text);border-radius:3px}
+
+/* buttons and choices: square-ish, one accent for anything selected */
+html body :is(button,.btn,.nav button,.chips button,.toc button,.rb button.ch,.wb,.wsmenu-x,.wsmenu-b){border-radius:3px}
+html body :is(.btn.pri){background:var(--accent);border-color:var(--accent);color:#ffffff}
+html body .rb button.ch[aria-pressed="true"],
+html body .chips button[aria-pressed="true"],
+html body .toc button[aria-current="true"]{background:var(--accent)!important;border-color:var(--accent)!important;color:#ffffff!important}
+html body :is(input,select,textarea){border-radius:3px}
+
+/* tallies and charts: muted, still distinguishable */
+html body .c-agree{background:#4a6b4f}html body .c-disagree{background:#8a3b3b}html body .c-rephrase{background:#8a6d2f}
+html body .c-discuss{background:#4f6a86}html body .c-none{background:#b5b5b5}
+html body .c-A,html body .c-a{background:#1f3a5f}html body .c-B{background:#6f8aa6}html body .c-C,html body .c-b{background:#8f8f8f}html body .c-same{background:#c8c8c8}
+
+/* spacing below the plain header on landing, holding and summary pages */
+html body .top + main{padding-top:28px}
+
+/* session pages: title sits on the left, next to the menu button */
+html body .brand-row .brand{margin-right:auto;text-align:left}

@@ -14,6 +14,8 @@
     ['/workshop/s6-translation.html','Translation'],
     ['/workshop/d1-summary.html','Day 1 summary and decisions']
   ];
+  /* the shared plain style; pages should link it in <head>, this is a fallback */
+  if(!document.querySelector('link[href="/workshop/workshop.css"]')){var ln=document.createElement('link');ln.rel='stylesheet';ln.href='/workshop/workshop.css';document.head.appendChild(ln)}
   var here=location.pathname.replace(/\/+$/,''), at=-1;
   S.forEach(function(s,k){ if(s[0]===here) at=k });
 
@@ -31,7 +33,8 @@
   var nav=document.getElementById('pnav');
   if(!nav){
     nav=document.createElement('nav'); nav.id='pnav'; nav.className='pnav'; nav.setAttribute('aria-label','Page navigation');
-    (document.querySelector('.wrap')||document.body).appendChild(nav);
+    /* at the foot of the content: <main> on the plain pages, the last .wrap on session pages */
+    (document.querySelector('main')||[].slice.call(document.querySelectorAll('.wrap')).pop()||document.body).appendChild(nav);
   }
   var tabs=[].slice.call(document.querySelectorAll('#tabs a')).map(function(a){return [a.getAttribute('href').slice(1),a.textContent]});
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -74,9 +77,9 @@
     '.wsmenu-b i{display:block;height:2px;border-radius:2px;background:currentColor}'+
     '.wsmenu-b:focus-visible,.wsmenu a:focus-visible,.wsmenu-x:focus-visible{outline:2px solid var(--navy,#1240e0);outline-offset:2px}'+
     '.wsmenu-o{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.45)}'+
-    '.wsmenu{position:fixed;top:0;bottom:0;left:0;z-index:999;width:min(330px,88vw);overflow-y:auto;background:var(--surface,var(--bg,#fff));color:var(--ink,#0d1020);border-right:1px solid var(--line,var(--rule,#d7dbe6));padding:16px 14px 28px;box-shadow:4px 0 24px rgba(0,0,0,.18);font:15px/1.4 Inter,system-ui,sans-serif;text-align:left}'+
+    '.wsmenu{position:fixed;top:0;bottom:0;left:0;z-index:999;width:min(330px,88vw);overflow-y:auto;background:var(--surface,var(--bg,#fff));color:var(--ink,#0d1020);border-right:1px solid var(--line,var(--rule,#d7dbe6));padding:16px 14px 28px;box-shadow:4px 0 24px rgba(0,0,0,.18);font-size:15px;line-height:1.4;text-align:left}'+
     '.wsmenu-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}'+
-    '.wsmenu-h b{font:700 17px "Space Grotesk",Inter,sans-serif}'+
+    '.wsmenu-h b{font-weight:600;font-size:17px}'+
     '.wsmenu-x{font:inherit;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid var(--line,var(--rule,#d7dbe6));background:transparent;color:inherit;cursor:pointer}'+
     '.wsmenu p{margin:16px 6px 6px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted,var(--mute,#5b6275))}'+
     '.wsmenu a{display:grid;grid-template-columns:44px 1fr;gap:2px 8px;padding:9px 8px;border-radius:8px;border-left:3px solid transparent;color:inherit;text-decoration:none}'+
@@ -91,7 +94,9 @@
   mb.type='button'; mb.className='wsmenu-b'; mb.setAttribute('aria-label','Open the session menu'); mb.setAttribute('aria-expanded','false');
   mb.innerHTML='<i></i><i></i><i></i>';
   var row=document.querySelector('.brand-row');
+  var topw=document.querySelector('.top .wrap');
   if(row) row.insertBefore(mb,row.firstChild);
+  else if(topw){ topw.insertBefore(mb,topw.firstChild); mb.style.display='flex'; mb.style.marginBottom='12px' }
   else if(back&&back.parentNode) back.parentNode.insertBefore(mb,back);
   else { mb.style.cssText='position:fixed;top:10px;left:10px;z-index:997;background:var(--surface,#fff);color:var(--ink,#0d1020)'; document.body.appendChild(mb) }
 
