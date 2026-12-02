@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session · Urban MIS Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>window.WS_CFG={api:"/api/workshop"};</script>
+<style>
+/* A holding page for a workshop session that has no page of its own yet: what the session covers, the decision it
+   seeks, and a place to leave points. Which session is shown comes from the link (#s5, #s7 ...). */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e17);--ink:light-dark(#0d1020,#e8ebf5);--mute:light-dark(#5b6275,#9aa3b5);--rule:light-dark(#d7dbe6,#262d45);--pale:light-dark(#eef2ff,#131a33);--cob:#1240e0;--cobt:light-dark(#1240e0,#7d97ff);--card:light-dark(#ffffff,#10152a);--ok:light-dark(#0b7d55,#3fd49a)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.top{background:var(--cob);color:#fff;padding:40px 0 34px}
+.wrap{max-width:760px;margin:0 auto;padding:0 22px}
+.top a{color:#fff;font-size:14px;opacity:.85}
+.top .tm{margin:14px 0 6px;font-size:14px;opacity:.85;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(26px,4.4vw,38px)/1.12 "Space Grotesk",sans-serif;margin:0;letter-spacing:-.01em;text-wrap:balance}
+main{padding:30px 0 60px;display:grid;gap:22px}
+h2{font:600 13px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 12px}
+.card{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:20px}
+.card ul{margin:0;padding-left:1.2rem}
+.card li{margin:6px 0}
+.dec{background:var(--pale);border-color:transparent}
+.dec b{font-family:"Space Grotesk",sans-serif}
+.hold{color:var(--mute);font-size:15px;margin:0}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;margin-bottom:14px}
+textarea{font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:96px;resize:vertical}
+.st{color:var(--mute);font-size:14px;margin:0}
+.st.ok{color:var(--ok)}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--cobt);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="/workshop/">← All sessions</a>
+  <p class="tm" id="tm"></p>
+  <h1 id="ttl">Session</h1>
+</div></header>
+<main class="wrap">
+  <section><h2>What this session covers</h2><div class="card"><ul id="pts"></ul></div></section>
+  <section id="decs"><h2>Decision sought</h2><div class="card dec"><b id="dec"></b></div></section>
+  <section><h2>Session material</h2><div class="card"><p class="hold">The material for this session will be added here by the facilitators. Until then, you can leave your points below so that they are taken up in the session.</p></div></section>
+  <section id="say">
+    <h2>Your points</h2>
+    <div class="card">
+      <p class="st" id="need" hidden>Please <a href="/workshop/">join the workshop</a> first. Your points are saved with your name and city.</p>
+      <div id="form">
+        <label>Your points or questions for this session<textarea id="t-say" maxlength="3000" placeholder="Optional"></textarea></label>
+        <label><span id="l-city">Anything specific to your city</span><textarea id="t-city" maxlength="3000" placeholder="For example a local name, an option, a language, a rule"></textarea></label>
+        <p class="st" id="st"></p>
+      </div>
+    </div>
+  </section>
+  <nav class="nav"><a id="prev" href="/workshop/"></a><a id="next" href="/workshop/"></a></nav>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  /* id, time, title, points, decision, own page (if one exists) */
+  var S=[
+   ['s1','Day 1 · 09:30–10:00','Opening',['Objectives of the workshop','Decisions from the session of 11 November'],''],
+   ['s2','Day 1 · 10:00–11:00','Data protection: consent and data in the urban MIS',[],'','/workshop/s2-dpdp.html'],
+   ['s3','Day 1 · 11:15–12:45','One instance or multiple instances',['One instance with subscriptions, compared with separate instances for each city','Aggregated dashboards across cities','Divergent local customisations','Compliance and minimising data breaches','Comfort of partners with data access'],'System structure for all cities'],
+   ['s4','Day 1 · 13:30–14:30','Listing structure: from the settlement to the person',[],'','/workshop/s4-listing.html'],
+   ['s5','Day 1 · 14:30–15:45','Standard questionnaires',['Line listing','Entitlements','Children, youth, elderly and other programmes'],'Common questionnaires and city-specific additions'],
+   ['s6','Day 1 · 16:00–16:45','Translation',['Languages required','Translation of questionnaires and screens'],'Languages and responsibility for translation'],
+   ['d1','Day 1 · 16:45–17:15','Day 1 summary and record of decisions',['Summary of the day','Record of the decisions taken'],''],
+   ['d2','Day 2 · 09:30–09:45','Recap of Day 1 decisions',['The decisions of Day 1, as recorded'],''],
+   ['s7','Day 2 · 09:45–11:00','Task list design',['Automated allocation by bucket system','Free choice by field staff','Day or month planning by the cluster coordinator'],'Method of task allocation'],
+   ['s8','Day 2 · 11:15–12:30','Status changes, allowed days, dashboards and reports',['Status changes and service timelines','Dashboards and reports at city and aggregate level','Automated data correction queries'],'Standard set of reports and dashboards'],
+   ['s9','Day 2 · 12:30–13:00','Offline use',['Whether the field app must work without connectivity'],'Offline requirement'],
+   ['s10','Day 2 · 13:45–15:00','Customisation control',['Limits on customisation','Approval matrix for changes','Central log of changes to forms'],'Customisation rules and approval matrix'],
+   ['s11','Day 2 · 15:15–16:00','Support and coordination',['Support roles covering multiple cities, coordinating with the central data team','Workflow for development requests'],'Support roles and contacts'],
+   ['s12','Day 2 · 16:00–16:30','Domain name',['The name of the site for the common urban MIS'],'Domain name'],
+   ['close','Day 2 · 16:30–17:15','Closing',['Summary of decisions','Next steps, owners and timelines'],'']
+  ];
+  var href=function(s){return s[5]||('/workshop/session.html#'+s[0])};
+  var get=function(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  var cur=null, R={say:'',city:''}, tmr=null, busy=false, again=false, dev='';
+  try{dev=localStorage.getItem('ws-device')||''}catch(e){}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function draw(){
+    var id=(location.hash||'').replace('#',''), i=0;
+    S.forEach(function(s,k){if(s[0]===id)i=k});
+    cur=S[i];
+    if(cur[5]){location.replace(cur[5]);return}
+    document.title=cur[2]+' · Urban MIS Workshop';
+    $('tm').textContent=cur[1]; $('ttl').textContent=cur[2];
+    $('pts').innerHTML=cur[3].map(function(p){return '<li>'+esc(p)+'</li>'}).join('');
+    $('decs').hidden=!cur[4]; $('dec').textContent=cur[4];
+    var p=S[i-1], n=S[i+1];
+    $('prev').textContent=p?'← '+p[2]:''; $('prev').href=p?href(p):'/workshop/';
+    $('next').textContent=n?n[2]+' →':''; $('next').href=n?href(n):'/workshop/';
+    var who=get('ws-who'), ok=who&&who.name&&who.team&&dev;
+    $('need').hidden=!!ok; $('form').hidden=!ok;
+    if(ok){
+      $('l-city').textContent='Anything specific to '+who.team;
+      R=get('ws-'+cur[0]+'-notes')||{say:'',city:''};
+      $('t-say').value=R.say||''; $('t-city').value=R.city||'';
+      $('st').className='st'; $('st').textContent='Saves as you type, as '+who.name+', '+who.team+'.';
+    }
+    window.scrollTo(0,0);
+  }
+  function flush(){
+    var who=get('ws-who'); if(!who||!cur) return;
+    if(busy){again=true;return} busy=true;
+    var ses=cur[0]+'-notes';
+    try{localStorage.setItem('ws-'+ses,JSON.stringify(R))}catch(e){}
+    fetch(window.WS_CFG.api+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev,session:ses,name:who.name,team:who.team,payload:{v:1,say:R.say,city:R.city,at:new Date().toISOString()}})})
+      .then(function(r){ if(!r.ok) throw 0; $('st').className='st ok'; $('st').textContent='Saved.' })
+      .catch(function(){ $('st').className='st'; $('st').textContent='Not saved yet. It will try again on your next change.' })
+      .then(function(){ busy=false; if(again){again=false;flush()} });
+  }
+  function queue(){clearTimeout(tmr);tmr=setTimeout(flush,900)}
+  $('t-say').addEventListener('input',function(){R.say=this.value;queue()});
+  $('t-city').addEventListener('input',function(){R.city=this.value;queue()});
+  window.addEventListener('hashchange',draw);
+  draw();
+})();
+</script>
+</body>
+</html>
