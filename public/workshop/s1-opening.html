@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Session 1: Opening · Urban MIS Workshop</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>window.WS_CFG={api:"/api/workshop",session:"s1-opening"};</script>
+<link rel="stylesheet" href="/workshop/workshop.css">
 </head>
 <body style="margin:0">
 <style>
@@ -318,7 +316,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <!-- ===================== PROPOSALS ===================== -->
 <section class="view" id="v-proposals" hidden>
-  <header><h2>Proposals of 11 November</h2><p>The proposals presented on 11 November, and the session of this workshop that takes each one up. Please open each proposal and select Agree, Disagree, Rephrase, Needs discussion or No comment.</p></header>
+  <header><h2>Proposals of 11 November</h2><p>The proposals presented on 11 November, and the session of this workshop that decides each one. Please add a comment if needed.</p></header>
   <p class="notice"><b>Decided on 11 November:</b> dashboards across cities are required by leadership for review and update.</p>
   <div class="group">
     <details class="row" open><summary><span class="k">1</span><span class="t">One system for all cities<span class="s">Taken up in Session 3: One instance or several.</span></span></summary><div class="body">
@@ -360,7 +358,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <!-- ===================== THIS WORKSHOP ===================== -->
 <section class="view" id="v-workshop" hidden>
-  <header><h2>This workshop</h2><p>The objectives of the two days. Please respond to each, and add any point that should be taken up.</p></header>
+  <header><h2>This workshop</h2><p>The objectives of the two days. Please add a comment, including any point that should be taken up.</p></header>
   <div class="group">
     <details class="row" open><summary><span class="k">1</span><span class="t">Objective of the workshop<span class="s">To finalise the common urban module, so that a new city can be set up through settings.</span></span></summary><div class="body"><p>Each session ends with a decision, recorded on its page. The decisions are summarised at the end of each day.</p></div></details>
     <details class="row"><summary><span class="k">2</span><span class="t">Day 1: System design<span class="s">Data protection, one instance or several, listing structure, standard questionnaires, translation.</span></span></summary><div class="body"><p>Each topic has its own session page, linked from <a href="/workshop/">All sessions</a>.</p></div></details>
@@ -419,7 +417,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <ol>
     <li><b>Slides:</b> follow the presentation.</li>
     <li><b>Background:</b> the position presented on 11 November. Please correct the details for your city.</li>
-    <li><b>Proposals of 11 November:</b> open each proposal and select Agree, Disagree, Rephrase, Needs discussion or No comment.</li>
+    <li><b>Proposals of 11 November:</b> each is decided in a later session. Add a comment if needed.</li>
     <li><b>This workshop:</b> the objectives of the two days.</li>
     <li><b>Responses:</b> the summary of responses.</li>
   </ol>
@@ -515,6 +513,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   });
   function secOf(id){return ITEMS[id]?ITEMS[id].sec:id.charAt(0)}
 
+  /* Kind of item, by section. decide: response scale, comment, city note and the moderator's final decision.
+     react: response scale, comment and city note. comment: comment and city note only (reference material).
+     city: city note only. The moderator records a final decision only on 'decide' items. */
+  var MODE={B:'comment',P:'comment',W:'comment'};
+  function modeOf(id){var k=secOf(id); return MODE[k]||(k==='C'?'city':'comment')}
+
   /* ---- tallies ---- */
   function tally(id){
     var t={agree:0,disagree:0,rephrase:0,discuss:0,none:0,n:0,c:[]};t.nx=0;
@@ -539,20 +543,20 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     var id=bar.getAttribute('data-id'), r=my[id]||{}, t=tally(id), dec=decisions[id];
     var others=t.c.filter(function(c){return c.u!==uid});
     if(mode==='read'){bar.innerHTML='<div class="tally">'+barHtml(t)+'<span>'+tallyText(t)+'</span></div>'+(dec&&dec.text?'<div class="dec"><b>Final decision:</b> '+esc(dec.text)+'</div>':'');return}
-    var isC=CITYONLY.indexOf(secOf(id))>=0, cityName=(me&&me.city)||'your city';
-    var h=isC?'':'<div class="rb-row"><span class="lab">Your view</span>'+CH.map(function(c){
+    var md=modeOf(id), isC=md==='city', cityName=(me&&me.city)||'your city';
+    var h=(md==='city'||md==='comment')?'':'<div class="rb-row"><span class="lab">Your view</span>'+CH.map(function(c){
       return '<button type="button" class="ch" data-act="pick" data-v="'+c[0]+'" aria-pressed="'+(r.v===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>';
     if(!isC) h+=r.c?'<div class="mine"><b>'+(r.v==='rephrase'?'Your wording: ':'Your comment: ')+'</b>'+esc(r.c)+' <button type="button" class="lnk" data-act="comment">Edit</button></div>'
           :'<div class="rb-row"><button type="button" class="lnk" data-act="comment">Add a comment</button></div>';
     var sk=secOf(id), xl=sk==='T'?'Your translation':'For '+esc(cityName), xb=sk==='T'?'Write your translation':sk==='M'?'Write for '+esc(cityName):'Write what '+esc(cityName)+' needs';
     h+=r.x?'<div class="mine city"><b>'+xl+': </b>'+esc(r.x)+' <button type="button" class="lnk" data-act="city">Edit</button></div>'
           :'<div class="rb-row"><button type="button" class="lnk" data-act="city">'+(isC?xb:'Add something specific to '+esc(cityName))+'</button></div>';
-    if(seeAll) h+='<div class="tally">'+barHtml(t)+'<span>'+(isC?(t.nx?t.nx+' entr'+(t.nx===1?'y':'ies')+' so far':'No entries yet'):tallyText(t)+(t.nx?' · '+t.nx+' city request'+(t.nx===1?'':'s'):''))+'</span>'+
+    if(seeAll) h+='<div class="tally">'+barHtml(t)+'<span>'+(isC?(t.nx?t.nx+' entr'+(t.nx===1?'y':'ies')+' so far':'No entries yet'):md==='comment'?(t.c.length?t.c.length+' comment'+(t.c.length===1?'':'s'):'No comments yet'):tallyText(t)+(t.nx?' · '+t.nx+' city request'+(t.nx===1?'':'s'):''))+'</span>'+
        (others.length?'<button type="button" class="lnk" data-act="toggle">'+(openC[id]?'Hide':'Read')+' '+others.length+' '+(isC?'entr'+(others.length===1?'y':'ies'):'comment'+(others.length===1?'':'s'))+' from others</button>':'')+'</div>';
     if(openC[id]&&others.length) h+='<div class="clist">'+others.map(function(c){
       return '<div><b>'+esc(c.name||'Someone')+'</b> <span>'+esc(c.city||'')+(c.v?' · '+CHN[c.v]:'')+'</span>'+(c.c?'<br>'+esc(c.c):'')+(c.x?'<br><b>For '+esc(c.city||'their city')+':</b> '+esc(c.x):'')+'</div>'}).join('')+'</div>';
     if(dec&&dec.text) h+='<div class="dec"><b>Final decision:</b> '+esc(dec.text)+(mod?' <button type="button" class="lnk" data-act="decide">Edit</button>':'')+'</div>';
-    else if(mod) h+='<div class="rb-row"><button type="button" class="lnk" data-act="decide">Record the final decision (moderator)</button></div>';
+    else if(mod&&md==='decide') h+='<div class="rb-row"><button type="button" class="lnk" data-act="decide">Record the final decision (moderator)</button></div>';
     bar.innerHTML=h;
   }
   function refresh(){
@@ -789,7 +793,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     var nd=Object.keys(decisions).filter(function(k){return decisions[k]&&decisions[k].text}).length;
     $('stats').innerHTML=[[us.length,'people joined'],[resp,'people who responded'],[com,'people who commented'],[nresp,'responses given'],[ncom,'comments written'],[creq.length,'city-specific requests'],[nd,'final decisions recorded']]
       .map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join('');
-    $('chart').innerHTML=['B','P','W'].map(function(k){
+    $('chart').innerHTML=[].map(function(k){
       var t=by[k];
       return '<span>'+SEC[k]+'</span><span class="track">'+(t.n?CH.map(function(c){return t[c[0]]?'<i class="c-'+c[0]+'" style="width:'+(100*t[c[0]]/t.n)+'%" title="'+c[1]+': '+t[c[0]]+'"></i>':''}).join(''):'')+'</span><span>'+(t.n?CH.filter(function(c){return t[c[0]]}).map(function(c){return t[c[0]]+' '+c[1].toLowerCase()}).join(', '):'no responses yet')+'</span>';
     }).join('');

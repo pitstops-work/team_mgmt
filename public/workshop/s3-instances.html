@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Session 3: One instance or several · Urban MIS Workshop</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>window.WS_CFG={api:"/api/workshop",session:"s3-instances"};</script>
+<link rel="stylesheet" href="/workshop/workshop.css">
 </head>
 <body style="margin:0">
 <style>
@@ -268,7 +266,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div class="shead"><span class="eyebrow">Taking part</span><h3>How to respond</h3></div>
       <ol>
         <li><b>Priorities:</b> give 10 points across five criteria.</li>
-        <li><b>Comparison:</b> respond to the comparison of the options.</li>
+        <li><b>Comparison:</b> read the comparison of the options.</li>
         <li><b>Cases:</b> select the option that handles each case best.</li>
         <li><b>Decision:</b> select your option again, at the end.</li>
       </ol>
@@ -293,7 +291,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <!-- ===================== COMPARISON ===================== -->
 <section class="view" id="v-options" hidden>
-  <header><h2>Comparison</h2><p>Please open each criterion and select Agree if the comparison is fair. Add a comment if something is missing.</p></header>
+  <header><h2>Comparison</h2><p>The three options compared on each criterion. Please add a comment if something is missing or incorrect.</p></header>
   <div class="group">
     <details class="row" open><summary><span class="k">1</span><span class="t">Dashboards across cities<span class="s">Required. How each option provides them.</span></span></summary><div class="body"><div class="scroll"><table><thead><tr><th>A · One instance</th><th>B · A site per city</th><th>C · Separate instances</th></tr></thead><tbody><tr>
       <td>Available directly, as all data is in one database.</td>
@@ -325,6 +323,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <!-- ===================== CASES ===================== -->
 <section class="view" id="v-cases" hidden>
   <header><h2>Cases</h2><p>For each case, please select the option that handles it best, or "No difference", and state your reason.</p></header>
+  <div class="chain">
+    <div><b>A · One instance</b><span>All cities in one Frappe site and one database.</span></div>
+    <div><b>B · A site per city</b><span>One Frappe installation; each city has its own site and database.</span></div>
+    <div><b>C · Separate instances</b><span>Each city has its own installation and server.</span></div>
+  </div>
   <div class="group">
     <details class="row" open><summary><span class="k">1</span><span class="t">A partner leaves and asks for its data<span class="s">The partner requests a copy of its records and their removal.</span></span></summary><div class="body"><p>Consider how the partner's records are found, copied and removed.</p></div></details>
     <details class="row"><summary><span class="k">2</span><span class="t">A password is misused<span class="s">Someone outside the programme logs in as a city administrator.</span></span></summary><div class="body"><p>Consider what that person could see.</p></div></details>
@@ -395,7 +398,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <li><b>First view:</b> select the option you would choose today.</li>
     <li><b>Slides:</b> follow the presentation.</li>
     <li><b>Priorities:</b> give 10 points across five criteria.</li>
-    <li><b>Comparison:</b> open each criterion and select Agree, Disagree, Rephrase, Needs discussion or No comment.</li>
+    <li><b>Comparison:</b> read the comparison, and add a comment if something is missing.</li>
     <li><b>Cases:</b> select the option that handles each case best.</li>
     <li><b>Decision:</b> select your option again, and respond to two related points.</li>
     <li><b>Responses:</b> the summary of responses and the decision recorded.</li>
@@ -473,7 +476,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   var SEC={V:'First view',W:'Priorities',O:'Comparison',X:'Cases',Z:'Final view',D:'Decision'};
   var CITYONLY=[];
   var VOTE=[['A','A · One instance'],['B','B · A site per city'],['C','C · Separate instances']];
-  var CHS={V:VOTE,Z:VOTE,X:[['A','A'],['B','B'],['C','C'],['same','No difference']]};
+  var CHS={V:VOTE,Z:VOTE,X:VOTE.concat([['same','No difference']])};
   function chOf(id){return CHS[secOf(id)]||CH}
   var HASH={V:'first',W:'weigh',O:'options',X:'cases',Z:'decisions',D:'decisions'};
   var ITEMS={};           // id -> {title, sec}
@@ -496,6 +499,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   });
   ITEMS.W1={title:'Priorities (10 points)',sec:'W'};
   function secOf(id){return ITEMS[id]?ITEMS[id].sec:id.charAt(0)}
+
+  /* Kind of item, by section. decide: response scale, comment, city note and the moderator's final decision.
+     react: response scale, comment and city note. comment: comment and city note only (reference material).
+     city: city note only. The moderator records a final decision only on 'decide' items. */
+  var MODE={V:'react',O:'comment',X:'react',Z:'decide',D:'decide'};
+  function modeOf(id){var k=secOf(id); return MODE[k]||(k==='C'?'city':'comment')}
 
   /* ---- tallies ---- */
   function tally(id){
@@ -523,20 +532,20 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     var id=bar.getAttribute('data-id'), r=my[id]||{}, t=tally(id), dec=decisions[id];
     var others=t.c.filter(function(c){return c.u!==uid});
     if(mode==='read'){bar.innerHTML='<div class="tally">'+barHtml(t,id)+'<span>'+tallyText(t,id)+'</span></div>'+(dec&&dec.text?'<div class="dec"><b>Final decision:</b> '+esc(dec.text)+'</div>':'');return}
-    var isC=CITYONLY.indexOf(secOf(id))>=0, cityName=(me&&me.city)||'your city';
-    var h=isC?'':'<div class="rb-row"><span class="lab">Your view</span>'+chOf(id).map(function(c){
+    var md=modeOf(id), isC=md==='city', cityName=(me&&me.city)||'your city';
+    var h=(md==='city'||md==='comment')?'':'<div class="rb-row"><span class="lab">Your view</span>'+chOf(id).map(function(c){
       return '<button type="button" class="ch" data-act="pick" data-v="'+c[0]+'" aria-pressed="'+(r.v===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>';
     if(!isC) h+=r.c?'<div class="mine"><b>'+(r.v==='rephrase'?'Your wording: ':CHS[secOf(id)]?'Reason: ':'Your comment: ')+'</b>'+esc(r.c)+' <button type="button" class="lnk" data-act="comment">Edit</button></div>'
           :'<div class="rb-row"><button type="button" class="lnk" data-act="comment">Add a comment</button></div>';
     var xl='For '+esc(cityName), xb='Write what '+esc(cityName)+' needs';
     h+=r.x?'<div class="mine city"><b>'+xl+': </b>'+esc(r.x)+' <button type="button" class="lnk" data-act="city">Edit</button></div>'
           :'<div class="rb-row"><button type="button" class="lnk" data-act="city">'+(isC?xb:'Add something specific to '+esc(cityName))+'</button></div>';
-    if(seeAll) h+='<div class="tally">'+barHtml(t,id)+'<span>'+(isC?(t.nx?t.nx+' entr'+(t.nx===1?'y':'ies')+' so far':'No entries yet'):tallyText(t,id)+(t.nx?' · '+t.nx+' city request'+(t.nx===1?'':'s'):''))+'</span>'+
+    if(seeAll) h+='<div class="tally">'+barHtml(t,id)+'<span>'+(isC?(t.nx?t.nx+' entr'+(t.nx===1?'y':'ies')+' so far':'No entries yet'):md==='comment'?(t.c.length?t.c.length+' comment'+(t.c.length===1?'':'s'):'No comments yet'):tallyText(t,id)+(t.nx?' · '+t.nx+' city request'+(t.nx===1?'':'s'):''))+'</span>'+
        (others.length?'<button type="button" class="lnk" data-act="toggle">'+(openC[id]?'Hide':'Read')+' '+others.length+' '+(isC?'entr'+(others.length===1?'y':'ies'):'comment'+(others.length===1?'':'s'))+' from others</button>':'')+'</div>';
     if(openC[id]&&others.length) h+='<div class="clist">'+others.map(function(c){
       return '<div><b>'+esc(c.name||'Someone')+'</b> <span>'+esc(c.city||'')+(c.v?' · '+CHN[c.v]:'')+'</span>'+(c.c?'<br>'+esc(c.c):'')+(c.x?'<br><b>For '+esc(c.city||'their city')+':</b> '+esc(c.x):'')+'</div>'}).join('')+'</div>';
     if(dec&&dec.text) h+='<div class="dec"><b>Final decision:</b> '+esc(dec.text)+(mod?' <button type="button" class="lnk" data-act="decide">Edit</button>':'')+'</div>';
-    else if(mod) h+='<div class="rb-row"><button type="button" class="lnk" data-act="decide">Record the final decision (moderator)</button></div>';
+    else if(mod&&md==='decide') h+='<div class="rb-row"><button type="button" class="lnk" data-act="decide">Record the final decision (moderator)</button></div>';
     bar.innerHTML=h;
   }
   function refresh(){
@@ -813,7 +822,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     var nd=Object.keys(decisions).filter(function(k){return decisions[k]&&decisions[k].text}).length;
     $('stats').innerHTML=[[us.length,'people joined'],[resp,'people who responded'],[com,'people who commented'],[nresp,'responses given'],[ncom,'comments written'],[creq.length,'city-specific requests'],[nd,'final decisions recorded']]
       .map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join('');
-    $('chart').innerHTML=['O','D'].map(function(k){
+    $('chart').innerHTML=['D'].map(function(k){
       var t=by[k];
       return '<span>'+SEC[k]+'</span><span class="track">'+(t.n?CH.map(function(c){return t[c[0]]?'<i class="c-'+c[0]+'" style="width:'+(100*t[c[0]]/t.n)+'%" title="'+c[1]+': '+t[c[0]]+'"></i>':''}).join(''):'')+'</span><span>'+(t.n?CH.filter(function(c){return t[c[0]]}).map(function(c){return t[c[0]]+' '+c[1].toLowerCase()}).join(', '):'no responses yet')+'</span>';
     }).join('');
