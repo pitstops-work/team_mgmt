@@ -770,7 +770,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <script>
 /* Page navigation: previous / next tab at the foot of every tab, and previous / next session. */
 (function(){
-  var SES=[['/workshop/session.html#s5','Standard questionnaires'],['/workshop/session.html#d1','Day 1 summary and record of decisions']];
+  var SES=[['/workshop/s5-questionnaires.html','Standard questionnaires'],['/workshop/d1-summary.html','Day 1 summary and decisions']];
   var tabs=[].slice.call(document.querySelectorAll('#tabs a')).map(function(a){return [a.getAttribute('href').slice(1),a.textContent]});
   var nav=document.getElementById('pnav');
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
