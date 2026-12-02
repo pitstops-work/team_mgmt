@@ -134,8 +134,12 @@ tr:last-child td{border-bottom:0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted);align-items:center}
 .legend .tag{margin-left:0}
 @media (prefers-reduced-motion:no-preference){ details.row>summary{transition:background .15s} }
-.mapbox{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px;overflow-x:auto}
-.mapbox svg{display:block;width:100%;min-width:520px;height:auto;font-family:var(--body)}
+.mapbox{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 22px;align-items:center}
+.mapbox svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;font-family:var(--body)}
+.mapkey{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:.9rem;min-width:0}
+.mapkey li{display:flex;gap:10px;align-items:flex-start}
+.mapkey li>b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:.72rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.mapkey li>span b{color:var(--head)}
 
 /* interactive layer */
 .me{display:flex;gap:8px;align-items:center;font-size:.78rem;color:var(--muted);padding:6px 0 0;flex-wrap:wrap}
@@ -192,18 +196,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dlg select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
 .sumtext{white-space:pre-wrap;font-size:.92rem;max-width:75ch}
 @media (max-width:600px){.brand span{display:none}.me{padding:2px 0 0;font-size:.74rem}.me button{padding:3px 8px;font-size:.74rem}}
-/* page navigation: previous / next tab, and previous / next session */
-.pnav{display:flex;flex-direction:column;gap:10px;margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
-.pnav .row2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.pnav a{font-weight:600;text-decoration:none;color:var(--navy)}
-.pnav a:hover{text-decoration:underline}
-.pnav .tabn a{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
-.pnav .sesn{font-size:.86rem}
-.pnav .sesn a{color:var(--muted)}
 </style>
 
 <div class="bar"><div class="bar-in">
-  <div class="brand-row"><div class="brand"><b>How we list: from the settlement to the person</b><span>Urban MIS workshop · Listing structure · Proposed for discussion, from field experience</span></div><a class="back" href="/workshop/">← All sessions</a></div>
+  <div class="brand-row"><div class="brand"><b>How we list: from the settlement to the person</b><span>Urban MIS workshop · Listing structure · Proposed for discussion, from field experience</span></div><a class="back" href="/workshop/">All sessions</a></div>
 </div><div class="rule"></div><div class="bar-in" style="padding-block:0">
   <nav class="tabs" id="tabs" aria-label="Sections">
     <a href="#slides">Slides</a><a href="#levels">Levels</a><a href="#principles">Principles</a><a href="#steps">Steps</a><a href="#instructions">Field-level instructions</a><a href="#profiles">Profiles</a><a href="#cohorts">Cohorts and papers</a><a href="#decisions">To decide</a><a href="#city">Your city</a><a href="#responses">Responses</a>
@@ -918,33 +914,55 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="group">
     <h3>Every level is also placed on the map</h3>
     <div class="mapbox">
-      <svg viewBox="0 0 640 330" role="img" aria-label="Illustration: a settlement with an intervention unit drawn as a shape, streets drawn as lines with a start and end point, and houses as points">
-        <rect x="0" y="0" width="640" height="330" fill="var(--bg)"/>
-        <path d="M40 60 L250 30 L470 48 L600 110 L580 260 L400 300 L150 290 L50 210 Z" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="7 6"/>
-        <text x="436" y="100" font-size="13" fill="var(--muted)">Settlement boundary</text>
-        <path d="M130 90 L360 78 L420 150 L390 250 L190 262 L120 180 Z" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2.5"/>
-        <text x="140" y="112" font-size="13" font-weight="700" fill="var(--teal)">Intervention unit: boundary drawn as a shape</text>
-        <path d="M150 150 L395 138" stroke="var(--amber)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M160 195 L400 190" stroke="var(--amber)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M185 240 L385 232" stroke="var(--amber)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <circle cx="150" cy="150" r="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.5"/><circle cx="395" cy="138" r="6" fill="var(--amber)"/>
-        <circle cx="160" cy="195" r="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.5"/><circle cx="400" cy="190" r="6" fill="var(--amber)"/>
-        <circle cx="185" cy="240" r="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.5"/><circle cx="385" cy="232" r="6" fill="var(--amber)"/>
-        <text x="166" y="142" font-size="12" fill="var(--ink)">Street 1: from the tea shop to the transformer</text>
-        <text x="176" y="186" font-size="12" fill="var(--ink)">Street 2: from the temple corner to the main road</text>
-        <text x="200" y="228" font-size="12" fill="var(--ink)">Street 3</text>
-        <g fill="var(--navy)"><circle cx="200" cy="160" r="3.5"/><circle cx="235" cy="158" r="3.5"/><circle cx="270" cy="156" r="3.5"/><circle cx="305" cy="154" r="3.5"/><circle cx="340" cy="152" r="3.5"/><circle cx="215" cy="203" r="3.5"/><circle cx="255" cy="202" r="3.5"/><circle cx="295" cy="201" r="3.5"/><circle cx="335" cy="200" r="3.5"/><circle cx="240" cy="248" r="3.5"/><circle cx="285" cy="246" r="3.5"/><circle cx="330" cy="244" r="3.5"/></g>
-        <text x="445" y="205" font-size="12" fill="var(--muted)">This part of the</text>
-        <text x="445" y="221" font-size="12" fill="var(--muted)">settlement is not</text>
-        <text x="445" y="237" font-size="12" fill="var(--muted)">in the unit</text>
-        <g font-size="12" fill="var(--ink)">
-          <path d="M40 312 h26" stroke="var(--teal)" stroke-width="2.5"/><text x="72" y="316">Unit boundary</text>
-          <path d="M180 312 h26" stroke="var(--amber)" stroke-width="4" stroke-linecap="round"/><text x="212" y="316">Street line, start to end</text>
-          <circle cx="385" cy="312" r="3.5" fill="var(--navy)"/><text x="395" y="316">House, captured at the door</text>
+      <svg viewBox="0 0 360 292" role="img" aria-label="Illustration of a settlement. Inside it, the intervention unit is a shaded shape. Three streets cross the unit as lines, each starting at a numbered circle and ending at a dot. Small huts stand along the streets.">
+        <defs>
+          <symbol id="hut" viewBox="0 0 16 15"><path d="M1 7.5 L8 1 L15 7.5" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="3.2" y="7.2" width="9.6" height="6.8" rx="1" fill="var(--navy)"/><rect x="6.6" y="9.6" width="2.8" height="4.4" fill="var(--surface)"/></symbol>
+        </defs>
+        <rect x="0" y="0" width="360" height="292" fill="var(--surface)"/>
+        <!-- settlement -->
+        <path d="M14 44 L150 18 L300 28 L346 92 L338 232 L232 272 L70 266 L16 184 Z" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="6 5"/>
+        <!-- intervention unit -->
+        <path d="M38 74 L222 60 L262 122 L250 224 L88 240 L32 152 Z" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- streets -->
+        <g stroke="var(--amber)" stroke-width="4" stroke-linecap="round" fill="none">
+          <path d="M62 112 L236 102"/><path d="M62 158 L244 152"/><path d="M84 204 L238 196"/>
+        </g>
+        <!-- huts along the streets -->
+        <g>
+          <use href="#hut" x="84" y="91" width="15" height="14"/><use href="#hut" x="116" y="89" width="15" height="14"/><use href="#hut" x="148" y="87" width="15" height="14"/><use href="#hut" x="180" y="85" width="15" height="14"/>
+          <use href="#hut" x="100" y="116" width="15" height="14"/><use href="#hut" x="134" y="114" width="15" height="14"/><use href="#hut" x="168" y="112" width="15" height="14"/><use href="#hut" x="202" y="110" width="15" height="14"/>
+          <use href="#hut" x="86" y="137" width="15" height="14"/><use href="#hut" x="120" y="136" width="15" height="14"/><use href="#hut" x="154" y="135" width="15" height="14"/><use href="#hut" x="188" y="134" width="15" height="14"/>
+          <use href="#hut" x="102" y="162" width="15" height="14"/><use href="#hut" x="138" y="161" width="15" height="14"/><use href="#hut" x="174" y="160" width="15" height="14"/><use href="#hut" x="208" y="158" width="15" height="14"/>
+          <use href="#hut" x="108" y="183" width="15" height="14"/><use href="#hut" x="142" y="181" width="15" height="14"/><use href="#hut" x="176" y="179" width="15" height="14"/>
+          <use href="#hut" x="124" y="207" width="15" height="14"/><use href="#hut" x="160" y="205" width="15" height="14"/><use href="#hut" x="196" y="203" width="15" height="14"/>
+        </g>
+        <!-- street starts (walking order) and ends -->
+        <g font-size="11" font-weight="700" text-anchor="middle" fill="var(--amber)">
+          <circle cx="62" cy="112" r="9" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.4"/><text x="62" y="116">1</text>
+          <circle cx="62" cy="158" r="9" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.4"/><text x="62" y="162">2</text>
+          <circle cx="84" cy="204" r="9" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.4"/><text x="84" y="208">3</text>
+        </g>
+        <g fill="var(--amber)"><circle cx="236" cy="102" r="5.5"/><circle cx="244" cy="152" r="5.5"/><circle cx="238" cy="196" r="5.5"/></g>
+        <!-- houses outside the unit, lighter -->
+        <g opacity=".35"><use href="#hut" x="286" y="150" width="15" height="14"/><use href="#hut" x="306" y="176" width="15" height="14"/><use href="#hut" x="282" y="198" width="15" height="14"/><use href="#hut" x="300" y="112" width="15" height="14"/></g>
+        <!-- lettered callouts; the words are in the list below the picture -->
+        <g font-size="11" font-weight="700" text-anchor="middle" fill="var(--surface)">
+          <circle cx="306" cy="52" r="10" fill="var(--ink)"/><text x="306" y="56">A</text>
+          <circle cx="60" cy="84" r="10" fill="var(--teal)"/><text x="60" y="88">B</text>
+          <path d="M248 96 L268 84" stroke="var(--ink)" stroke-width="1.2"/><circle cx="276" cy="80" r="10" fill="var(--ink)"/><text x="276" y="84">C</text>
+          <path d="M204 222 L214 246" stroke="var(--ink)" stroke-width="1.2"/><circle cx="218" cy="254" r="10" fill="var(--ink)"/><text x="218" y="258">D</text>
+          <circle cx="316" cy="226" r="10" fill="var(--muted)"/><text x="316" y="230">E</text>
         </g>
       </svg>
+      <ol class="mapkey">
+        <li><b>A</b><span><b>Settlement.</b> The dashed line is the whole settlement. It is profiled as one place.</span></li>
+        <li><b>B</b><span><b>Intervention unit.</b> The shaded shape is the part where we work. Its boundary is drawn on the map.</span></li>
+        <li><b>C</b><span><b>Street.</b> Each street is a line. The numbered circle is where it starts, and the number is its place in the walking route. The dot is where it ends. Start and end are named by a landmark, for example "from the tea shop to the transformer".</span></li>
+        <li><b>D</b><span><b>House.</b> Each hut is one house on that street, with its point captured at the door.</span></li>
+        <li><b>E</b><span><b>Outside the unit.</b> Houses in the rest of the settlement are not listed.</span></li>
+      </ol>
     </div>
-    <p class="note">An illustration, not a real place. In the MIS the settlement has a map point and photographs, the unit boundary is drawn as a shape, each street is drawn as a line from its starting point to its ending point, and each house has a point captured at the door. Seen together, a gap or an overlap between streets shows up before listing starts. A prepared map sheet for the unit (an atlas) can be attached to the unit record.</p>
+    <p class="note">An illustration, not a real place. Seen together on the map, a gap or an overlap between streets shows up before listing starts. A prepared map sheet for the unit (an atlas) can be attached to the unit record.</p>
   </div>
 
   <div class="group">
@@ -1225,7 +1243,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
 </section>
 
-<nav class="pnav" id="pnav" aria-label="Page navigation"></nav>
 </div>
 
 <dialog id="dreg"><form class="dlg" id="freg" novalidate>
@@ -1713,23 +1730,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   refresh();
 })();
 
-</script>
-<script>
-/* Page navigation: previous / next tab at the foot of every tab, and previous / next session. */
-(function(){
-  var SES=[['/workshop/s3-instances.html','One instance or several'],['/workshop/s5-questionnaires.html','Standard questionnaires']];
-  var tabs=[].slice.call(document.querySelectorAll('#tabs a')).map(function(a){return [a.getAttribute('href').slice(1),a.textContent]});
-  var nav=document.getElementById('pnav');
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function draw(){
-    var h=(location.hash||'').slice(1), i=0;
-    tabs.forEach(function(t,k){if(t[0]===h)i=k});
-    var p=tabs[i-1], n=tabs[i+1];
-    nav.innerHTML='<div class="row2 tabn">'+(p?'<a href="#'+p[0]+'">← '+esc(p[1])+'</a>':'<span></span>')+(n?'<a href="#'+n[0]+'">'+esc(n[1])+' →</a>':'<span></span>')+'</div>'+
-      '<div class="row2 sesn"><a href="'+SES[0][0]+'">← '+esc(SES[0][1])+'</a><a href="/workshop/">All sessions</a><a href="'+SES[1][0]+'">'+esc(SES[1][1])+' →</a></div>';
-  }
-  window.addEventListener('hashchange',draw); draw();
-})();
 </script>
 </body>
 </html>
