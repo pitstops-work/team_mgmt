@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 1 summary and decisions · Urban MIS Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>window.WS_CFG={api:"/api/workshop",session:"d1-summary"};</script>
+<style>
+/* Day 1 close: the decisions of the day session by session, each participant's feedback on the day, and their
+   recommendations for the Day 2 plan. The decisions are filled into the DAY1 list below after the sessions. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e17);--ink:light-dark(#0d1020,#e8ebf5);--mute:light-dark(#5b6275,#9aa3b5);--rule:light-dark(#d7dbe6,#262d45);--pale:light-dark(#eef2ff,#131a33);--cob:#1240e0;--cobt:light-dark(#1240e0,#7d97ff);--card:light-dark(#ffffff,#10152a);--ok:light-dark(#0b7d55,#3fd49a);--pend:light-dark(#c2410c,#ff8a4c);--pendp:light-dark(#fdeee6,#2e1a10)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.top{background:var(--cob);color:#fff;padding:40px 0 34px}
+.wrap{max-width:760px;margin:0 auto;padding:0 22px}
+.top a{color:#fff;font-size:14px;opacity:.85}
+.top .tm{margin:14px 0 6px;font-size:14px;opacity:.85}
+h1{font:700 clamp(26px,4.4vw,38px)/1.12 "Space Grotesk",sans-serif;margin:0;letter-spacing:-.01em;text-wrap:balance}
+main{padding:30px 0 60px;display:grid;gap:26px}
+h2{font:600 13px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 12px}
+h3{font:600 18px/1.3 "Space Grotesk",sans-serif;margin:0 0 6px}
+.card{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:20px;margin-bottom:12px}
+.ai{background:var(--pendp);border-color:transparent;font-size:15px}
+.ai b{color:var(--pend)}
+.one{background:var(--pale);border-color:transparent;font:600 18px/1.4 "Space Grotesk",sans-serif}
+.ses .tm{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin:0 0 2px}
+.ses .line{margin:0 0 8px}
+.ses ol,.ses ul{margin:6px 0 0;padding-left:1.25rem}
+.ses li{margin:5px 0}
+.ses .lab{font:600 12px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:12px 0 0;display:block}
+.wait{color:var(--mute);font-size:15px;margin:0}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;margin-bottom:14px}
+textarea,select{font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:84px;resize:vertical}
+.st{color:var(--mute);font-size:14px;margin:0}
+.st.ok{color:var(--ok)}
+.d2 b{font-family:"Space Grotesk",sans-serif}
+.d2 span{display:block;color:var(--mute);font-size:14px;margin:2px 0 8px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="/workshop/">← All sessions</a>
+  <p class="tm">Day 1 · 16:45–17:15</p>
+  <h1>Day 1 summary and record of decisions</h1>
+</div></header>
+<main class="wrap">
+  <section>
+    <div class="card ai"><b>Draft prepared with AI.</b> This summary is put together by an AI assistant from the session recordings and from the responses entered on these pages. It may have gaps or errors. It is not final: the facilitators will review it with the room and correct it before it is recorded.</div>
+    <div class="card one" id="one" hidden></div>
+  </section>
+
+  <section>
+    <h2>Decisions of the day, session by session</h2>
+    <div id="ses"></div>
+  </section>
+
+  <section>
+    <h2>Your feedback on Day 1</h2>
+    <div class="card">
+      <p class="st" id="need" hidden>Please <a href="/workshop/">join the workshop</a> first. Your feedback is saved with your name and city.</p>
+      <div id="form">
+        <label>How was the pace today?<select id="f-pace"><option value="">Choose</option><option>Too fast</option><option>About right</option><option>Too slow</option></select></label>
+        <label>What worked well today<textarea id="f-good" maxlength="2000" placeholder="Optional"></textarea></label>
+        <label>What should we do differently tomorrow<textarea id="f-change" maxlength="2000" placeholder="Optional"></textarea></label>
+        <label>Is any decision above recorded wrongly, or missing?<textarea id="f-fix" maxlength="2000" placeholder="Say which session and what it should be"></textarea></label>
+        <p class="st" id="st"></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The Day 2 plan, and your recommendations</h2>
+    <p class="st" style="margin-bottom:12px">Look at tomorrow's plan. If a session needs more time, a different order, or a point that is not listed, write it here.</p>
+    <div id="d2"></div>
+    <div class="card" id="d2all"><label>Any other recommendation for Day 2<textarea id="f-d2" maxlength="2000" placeholder="Optional"></textarea></label></div>
+  </section>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  /* ---- Filled after the sessions. one = the day in one sentence. For each session: line = one sentence;
+     decisions = what was decided; open = what was left open; who = owner and date where named. ---- */
+  var ONE='';
+  var DAY1=[
+    {id:'s1',tm:'09:30–10:00',title:'Opening',line:'',decisions:[],open:[]},
+    {id:'s2',tm:'10:00–11:00',title:'Data protection: consent and data in the urban MIS',line:'',decisions:[],open:[]},
+    {id:'s3',tm:'11:15–12:45',title:'One instance or multiple instances',line:'',decisions:[],open:[]},
+    {id:'s4',tm:'13:30–14:30',title:'Listing structure: from the settlement to the person',line:'',decisions:[],open:[]},
+    {id:'s5',tm:'14:30–15:45',title:'Standard questionnaires',line:'',decisions:[],open:[]},
+    {id:'s6',tm:'16:00–16:45',title:'Translation',line:'',decisions:[],open:[]}
+  ];
+  var DAY2=[
+    ['s7','09:45–11:00','Task list design','Automated allocation, free choice by field staff, or planning by the cluster coordinator. Decision: method of task allocation.'],
+    ['s8','11:15–12:30','Status changes, allowed days, dashboards and reports','Status changes and service timelines; dashboards and reports; data correction queries. Decision: standard set of reports and dashboards.'],
+    ['s9','12:30–13:00','Offline use','Whether the field app must work without connectivity. Decision: offline requirement.'],
+    ['s10','13:45–15:00','Customisation control','Limits on customisation; approval matrix; central log of changes. Decision: customisation rules and approval matrix.'],
+    ['s11','15:15–16:00','Support and coordination','Support roles across cities; workflow for development requests. Decision: support roles and contacts.'],
+    ['s12','16:00–16:30','Domain name','Decision: domain name.']
+  ];
+
+  if(ONE){$('one').hidden=false;$('one').textContent=ONE}
+  $('ses').innerHTML=DAY1.map(function(s){
+    var has=s.line||s.decisions.length||s.open.length;
+    return '<div class="card ses"><p class="tm">'+s.tm+'</p><h3>'+esc(s.title)+'</h3>'+
+      (has?((s.line?'<p class="line">'+esc(s.line)+'</p>':'')+
+        (s.decisions.length?'<span class="lab">Decided</span><ol>'+s.decisions.map(function(d){return '<li>'+esc(d)+'</li>'}).join('')+'</ol>':'')+
+        (s.open.length?'<span class="lab">Left open</span><ul>'+s.open.map(function(d){return '<li>'+esc(d)+'</li>'}).join('')+'</ul>':''))
+       :'<p class="wait">The summary of this session will be added here after it is reviewed.</p>')+'</div>';
+  }).join('');
+  $('d2').innerHTML=DAY2.map(function(s){
+    return '<div class="card d2"><b>'+esc(s[2])+'</b><span>'+s[1]+' · '+esc(s[3])+'</span><textarea data-d2="'+s[0]+'" maxlength="1500" placeholder="Your recommendation for this session (optional)" aria-label="Recommendation for '+esc(s[2])+'"></textarea></div>';
+  }).join('');
+
+  var get=function(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  var who=get('ws-who'), dev=''; try{dev=localStorage.getItem('ws-device')||''}catch(e){}
+  var ok=who&&who.name&&who.team&&dev;
+  $('need').hidden=!!ok; $('form').hidden=!ok;
+  [].forEach.call(document.querySelectorAll('#d2 textarea, #f-d2'),function(t){t.disabled=!ok});
+  var R=get('ws-d1-summary')||{pace:'',good:'',change:'',fix:'',d2:{},d2all:''};
+  R.d2=R.d2||{};
+  if(ok){
+    $('f-pace').value=R.pace||''; $('f-good').value=R.good||''; $('f-change').value=R.change||''; $('f-fix').value=R.fix||''; $('f-d2').value=R.d2all||'';
+    [].forEach.call(document.querySelectorAll('[data-d2]'),function(t){t.value=R.d2[t.getAttribute('data-d2')]||''});
+    $('st').textContent='Saves as you type, as '+who.name+', '+who.team+'.';
+  }
+  var tmr=null, busy=false, again=false;
+  function flush(){
+    if(!ok) return; if(busy){again=true;return} busy=true;
+    try{localStorage.setItem('ws-d1-summary',JSON.stringify(R))}catch(e){}
+    fetch(window.WS_CFG.api+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev,session:window.WS_CFG.session,name:who.name,team:who.team,payload:Object.assign({v:1,at:new Date().toISOString()},R)})})
+      .then(function(r){ if(!r.ok) throw 0; $('st').className='st ok'; $('st').textContent='Saved.' })
+      .catch(function(){ $('st').className='st'; $('st').textContent='Not saved yet. It will try again on your next change.' })
+      .then(function(){ busy=false; if(again){again=false;flush()} });
+  }
+  function queue(){clearTimeout(tmr);tmr=setTimeout(flush,900)}
+  document.addEventListener('input',function(e){
+    var t=e.target;
+    if(t.id==='f-good') R.good=t.value; else if(t.id==='f-change') R.change=t.value; else if(t.id==='f-fix') R.fix=t.value; else if(t.id==='f-d2') R.d2all=t.value;
+    else if(t.getAttribute&&t.getAttribute('data-d2')) R.d2[t.getAttribute('data-d2')]=t.value; else return;
+    queue();
+  });
+  $('f-pace').addEventListener('change',function(){R.pace=this.value;queue()});
+})();
+</script>
+</body>
+</html>
