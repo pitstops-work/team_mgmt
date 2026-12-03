@@ -218,7 +218,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <!-- ===================== FIRST VIEW ===================== -->
 <section class="view" id="v-first">
-  <header><h2>First view</h2><p>Before the presentation, please select the option you would choose today and state your reason in one line. The same question is asked again at the end of the session.</p></header>
+  <header><h2>First view</h2><p>An instance is one running copy of the MIS software. Frappe is the software the MIS is built on.</p><p>Before the presentation, please select the option you would choose today and state your reason in one line. The same question is asked again at the end of the session.</p></header>
   <div class="chain">
     <div><b>A · One instance</b><span>All cities in one Frappe site and one database.</span></div>
     <div><b>B · A site per city</b><span>One Frappe installation; each city has its own site and database.</span></div>
@@ -248,14 +248,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <p class="lede">Leadership requires dashboards across cities for review and update.</p>
       <ul>
         <li>This session considers how each option provides these dashboards.</li>
-        <li>In every option, all cities must use the same core fields and codes.</li>
+        <li>In every option, all cities must use the same core questions and answer codes.</li>
       </ul>
     </div>
 
     <div class="slide" data-t="Three options" hidden>
       <div class="shead"><span class="eyebrow">Options</span><h3>Three options</h3></div>
       <div class="cols">
-        <div><b>A · One instance</b><span>One Frappe site and one database for all cities. Cities are separated by user permissions.</span></div>
+        <div><b>A · One instance</b><span>One Frappe site and one database for all cities. Each city's staff see only their own city's data, through login permissions.</span></div>
         <div><b>B · A site per city</b><span>One Frappe installation with the same code for all. Each city has its own site and its own database.</span></div>
         <div><b>C · Separate instances</b><span>Each city has its own installation, server, upgrades and backups.</span></div>
       </div>
@@ -304,12 +304,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <td>Each city can change anything. Cities may drift apart.</td></tr></tbody></table></div></div></details>
 
     <details class="row"><summary><span class="k">3</span><span class="t">Data security<span class="s">Keeping each city's data separate, and the effect of a breach.</span></span></summary><div class="body"><div class="scroll"><table><thead><tr><th>A · One instance</th><th>B · A site per city</th><th>C · Separate instances</th></tr></thead><tbody><tr>
-      <td>Separation depends on permissions. A breach affects all cities.</td>
+      <td>Separation depends on login permissions. A breach affects all cities.</td>
       <td>Each city's data is in a separate database. A breach of the shared server affects all cities.</td>
       <td>A breach affects one city. Each city must maintain its own security.</td></tr></tbody></table></div></div></details>
 
     <details class="row"><summary><span class="k">4</span><span class="t">Partners' confidence<span class="s">What partner organisations can be assured of.</span></span></summary><div class="body"><div class="scroll"><table><thead><tr><th>A · One instance</th><th>B · A site per city</th><th>C · Separate instances</th></tr></thead><tbody><tr>
-      <td>Partners rely on permission settings.</td>
+      <td>Partners rely on login permissions.</td>
       <td>Each city's data is held in its own database.</td>
       <td>Each city controls where its data is held.</td></tr></tbody></table></div></div></details>
 
@@ -341,7 +341,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <header><h2>Decision</h2><p>Please select your option again, after the discussion. Then respond to the two related points below.</p></header>
   <div class="group">
     <details class="row" open data-sec="Z"><summary><span class="k">?</span><span class="t">Which option would you choose now?<span class="s">Select one and state your reason.</span></span></summary><div class="body"><p>The facilitators will show the first view and this view together.</p></div></details>
-    <details class="row"><summary><span class="k">1</span><span class="t">Common core in every city<span class="s">All cities use the same core fields and codes, so that the dashboards can be added up.</span></span></summary><div class="body"><p>A city may add its own fields, but does not change the common core.</p></div></details>
+    <details class="row"><summary><span class="k">1</span><span class="t">Common core in every city<span class="s">All cities use the same core questions and answer codes, so that the dashboards can be added up.</span></span></summary><div class="body"><p>A city may add its own fields, but does not change the common core.</p></div></details>
     <details class="row"><summary><span class="k">2</span><span class="t">Content of leadership dashboards<span class="s">Totals only, or individual records as well.</span></span></summary><div class="body"><p>Please state your view in a comment.</p></div></details>
   </div>
 </section>
