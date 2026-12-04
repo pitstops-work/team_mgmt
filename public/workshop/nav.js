@@ -12,7 +12,8 @@
     ['/workshop/s4-listing.html','Listing structure: from the settlement to the person'],
     ['/workshop/s5-questionnaires.html','Standard questionnaires'],
     ['/workshop/s6-translation.html','Translation'],
-    ['/workshop/d1-summary.html','Day 1 summary and decisions']
+    ['/workshop/d1-summary.html','Day 1 summary and decisions'],
+    ['/workshop/s7-tasklist.html','Task list design']
   ];
   /* the shared plain style; pages should link it in <head>, this is a fallback */
   if(!document.querySelector('link[href="/workshop/workshop.css"]')){var ln=document.createElement('link');ln.rel='stylesheet';ln.href='/workshop/workshop.css';document.head.appendChild(ln)}
@@ -64,7 +65,7 @@
     ['/workshop/d1-summary.html','','16:45','Day 1 summary and decisions'],
     ['Day 2 · Friday 4 December'],
     ['/workshop/session.html#d2','','09:30','Recap of Day 1 decisions'],
-    ['/workshop/session.html#s7','S7','09:45','Task list design'],
+    ['/workshop/s7-tasklist.html','S7','09:45','Task list design'],
     ['/workshop/session.html#s8','S8','11:15','Status changes, allowed days, dashboards and reports'],
     ['/workshop/session.html#s9','S9','12:30','Offline use'],
     ['/workshop/session.html#s10','S10','13:45','Customisation control'],
