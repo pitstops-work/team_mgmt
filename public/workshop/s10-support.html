@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sessions 10 and 11: Changes and support · Urban MIS Workshop</title>
+<script>window.WS_CFG={api:"/api/workshop",session:"s10-support"};</script>
+<link rel="stylesheet" href="/workshop/workshop.css">
+<style>
+/* Sessions 10 and 11, taken together. Tabs across the top; each tab is one reading column. Same shell as Session 7. */
+:root{--bg:#fff;--surface:#fff;--ink:#1b1b1b;--head:#111;--muted:#555;--line:#d0d0d0;--accent:#1f3a5f;--tint:#f4f4f4;--ok:#2f5d3a;--no:#8a2b2b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,h4,p{margin:0}
+h2{font-size:1.4rem;line-height:1.25}
+h3{font-size:1.02rem}
+ul,ol{margin:6px 0 0;padding-left:1.25rem}
+li{margin:4px 0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid var(--line)}
+.bar-in,.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar-in{padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.brand-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-bottom:4px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.brand b{font-size:clamp(1rem,2.4vw,1.25rem);color:var(--head)}
+.brand span{font-size:.78rem;color:var(--muted)}
+.back{flex:none;font-size:.82rem;font-weight:600;text-decoration:none;white-space:nowrap}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.tabs a{flex:none;padding:8px 12px;font-size:.88rem;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
+.wrap{padding-top:22px;padding-bottom:56px}
+.view{display:flex;flex-direction:column;gap:18px}
+.view>header p{color:var(--muted);max-width:72ch;margin-top:6px}
+.note{font-size:.85rem;color:var(--muted);max-width:76ch}
+.box{background:var(--tint);border-radius:3px;padding:12px 14px;max-width:80ch}
+.group{display:flex;flex-direction:column;gap:8px}
+details.row{background:#fff;border:1px solid var(--line);border-radius:3px;min-width:0}
+details.row>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:12px;align-items:baseline}
+details.row>summary::-webkit-details-marker{display:none}
+details.row>summary::after{content:"+";color:var(--muted);font-weight:600;flex:none}
+details.row[open]>summary::after{content:"\2212"}
+.k{font-weight:600;color:var(--accent);min-width:1.6rem;flex:none}
+.t{font-weight:600;min-width:0;flex:1;color:var(--head)}
+.s{display:block;font-weight:400;color:var(--muted);font-size:.86rem;margin-top:2px}
+.body{padding:0 14px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.lab{font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:block;margin-top:4px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--tint);font-weight:600}
+tr:last-child td{border-bottom:0}
+td ul{margin:0;padding-left:1.1rem}
+td li{margin:2px 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cn{display:inline-block;min-width:1.5rem;text-align:center;font-weight:600;color:#fff;background:var(--accent);border-radius:3px;padding:0 6px;margin-right:6px}
+
+/* pickers */
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick button,.ch button{font:inherit;font-size:.86rem;padding:6px 12px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);cursor:pointer}
+.pick button[aria-pressed="true"],.ch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* the route of a ticket: boxes joined by arrows, wrapping on a phone */
+.route{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;row-gap:10px}
+.route .st2{display:flex;align-items:stretch}
+.route .bx{border:1.5px solid #6b7480;border-radius:3px;padding:9px 10px;min-width:130px;max-width:210px;background:#fff;display:flex;flex-direction:column;gap:3px}
+.route .bx b{font-size:.88rem}
+.route .bx span{font-size:.8rem;color:var(--muted)}
+.route .bx.end{border-radius:18px;background:var(--tint)}
+.route .bx.tf{border-color:var(--no)}
+.route .ar{align-self:center;padding:0 6px;color:#6b7480;font-weight:600}
+.rdet{border:1px solid var(--line);border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+
+/* exercise */
+.ex{border:1px solid var(--line);border-radius:3px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ex .ans{font-size:.88rem;border-left:3px solid var(--accent);padding-left:10px}
+.ex .ans.ok b{color:var(--ok)}
+.ex .ans.no b{color:var(--no)}
+.score{font-size:.86rem;color:var(--muted)}
+
+/* responses */
+.dec{border:1px solid var(--line);border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.dec p.s{margin:0}
+.ch{display:flex;flex-wrap:wrap;gap:6px}
+textarea{font:inherit;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:3px;resize:vertical}
+.st{font-size:.86rem;color:var(--muted)}
+.st.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <div class="brand-row">
+    <div class="brand"><b>Sessions 10 and 11: Changes and support</b><span>Urban MIS Workshop · Day 2 · 13:45 to 16:00, with a break from 15:00 to 15:15</span></div>
+    <a class="back" href="/workshop/">All sessions</a>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#start">Start</a><a href="#kinds">Four kinds of request</a><a href="#approve">Who approves</a><a href="#ticket">Life of a ticket</a><a href="#limits">Limits and the change log</a><a href="#roles">Support roles</a><a href="#decide">To decide</a>
+  </nav>
+</div></div>
+
+<main class="wrap">
+
+<!-- ============ START ============ -->
+<section class="view" id="v-start">
+  <header><h2>One way to ask for any change or help</h2><p>Every city will need changes to the system and help in using it. This session agrees how a city asks, who approves, who does the work, and what the central data team does besides answering requests. It takes together two sessions of the agenda: customisation control, and support and coordination.</p></header>
+  <div class="pair">
+    <div><span class="lab">How requests often travel now</span><ul><li>By phone, WhatsApp or email, to whoever is known.</li><li>Nobody can see whether a request was done, or why not.</li><li>The same change is made in different ways in two cities.</li><li>The technical partner receives requests that the data team could have solved.</li><li>There is no record of what was changed, when, and who agreed.</li></ul></div>
+    <div><span class="lab">What a ticket system does</span><ul><li>Every request is one ticket, raised in one place.</li><li>Each ticket has a kind. The kind decides who approves it and who does the work.</li><li>The person who raised it can see where it is at any time.</li><li>Every change made is written in one log that all cities can see.</li><li>TFSS receives only site problems, and what the central data team cannot solve.</li></ul></div>
+  </div>
+  <div class="group">
+    <span class="lab">How this session runs</span>
+    <details class="row" open><summary><span class="k">1</span><span class="t">Four kinds of request<span class="s">Routine fixes; additions; new features; site problems.</span></span></summary><div class="body"><p>See <a href="#kinds">Four kinds of request</a>, with a short exercise: which kind is each example?</p></div></details>
+    <details class="row"><summary><span class="k">2</span><span class="t">Who approves each kind<span class="s">The approval matrix: who raises, who approves, who does the work.</span></span></summary><div class="body"><p>See <a href="#approve">Who approves</a>. The approvers are a proposal; the decision is the room's.</p></div></details>
+    <details class="row"><summary><span class="k">3</span><span class="t">The life of a ticket<span class="s">What a ticket must say, its stages, and the time allowed at each.</span></span></summary><div class="body"><p>See <a href="#ticket">Life of a ticket</a>.</p></div></details>
+    <details class="row"><summary><span class="k">4</span><span class="t">Limits on customisation, and the change log<span class="s">What a city may change on its own, and what it may not.</span></span></summary><div class="body"><p>See <a href="#limits">Limits and the change log</a>.</p></div></details>
+    <details class="row"><summary><span class="k">5</span><span class="t">Support roles<span class="s">The central data team, TFSS and the city: who does what, including training.</span></span></summary><div class="body"><p>See <a href="#roles">Support roles</a>. This part is taken after the break.</p></div></details>
+    <details class="row"><summary><span class="k">6</span><span class="t">The decisions<span class="s">Who approves; when TFSS is called; times; limits; training.</span></span></summary><div class="body"><p>See <a href="#decide">To decide</a>. Please give your view there.</p></div></details>
+  </div>
+  <p class="note">TFSS is the technical partner that runs the site and writes the code. The central data team is the programme's own team that sets up and supports the system for all cities.</p>
+</section>
+
+<!-- ============ KINDS ============ -->
+<section class="view" id="v-kinds" hidden>
+  <header><h2>Four kinds of request</h2><p>The kind of a ticket decides the route it takes. The first three go to the central data team. Only the fourth goes straight to TFSS.</p></header>
+  <div class="scroll"><table><thead><tr><th style="width:12rem">Kind</th><th>Examples</th><th style="width:11rem">Approved by (proposed)</th><th style="width:10rem">Done by</th></tr></thead><tbody>
+    <tr><td><span class="cn">1</span><b>Routine fixes and settings</b><br><span class="s">Within what the system already does.</span></td><td><ul><li>Change the options of a question.</li><li>Correct an error in a dashboard or report figure.</li><li>A workflow that does not work as set up: a task not created, a status that does not change.</li><li>Give, change or remove a login (access).</li><li>Assign or move streets, households or tasks between staff.</li></ul></td><td>One named person in the city (see <a href="#approve">Who approves</a>).</td><td>Central data team.</td></tr>
+    <tr><td><span class="cn">2</span><b>Additions</b><br><span class="s">Something new inside an existing module.</span></td><td><ul><li>Add a field or a question.</li><li>Add a report.</li><li>Add a dashboard or a chart.</li><li>A new status, task rule or scheme set-up.</li></ul></td><td>The city, then the central data lead. All cities, where a common form or report changes.</td><td>Central data team; TFSS only if code is needed.</td></tr>
+    <tr><td><span class="cn">3</span><b>New feature or module</b><br><span class="s">Something the system does not do at all.</span></td><td><ul><li>A module for a new programme.</li><li>A link with a government portal.</li><li>A new kind of screen or app; working without the internet.</li></ul></td><td>Programme leadership, on a written note with an estimate of cost and time.</td><td>TFSS builds; central data team specifies, tests and trains.</td></tr>
+    <tr><td><span class="cn">4</span><b>Site problems</b><br><span class="s">The site itself.</span></td><td><ul><li>The site does not open, or shows errors for everyone.</li><li>The site or the app is very slow.</li><li>Data is not saving.</li><li>Server size, storage, backups.</li></ul></td><td>No approval. Raised at once.</td><td>TFSS; central data team informed.</td></tr>
+  </tbody></table></div>
+  <div class="box"><b>The rule:</b> the central data team first. A ticket of kind 1, 2 or 3 reaches TFSS only when the central data team passes it on, with what it found and what it tried. Only kind 4 goes straight to TFSS.</div>
+
+  <h3>Exercise: which kind is it?</h3>
+  <p class="note">Pick a kind for each example. The proposed answer appears after you pick. Nothing here is saved.</p>
+  <div class="group" id="exs"></div>
+  <p class="score" id="score"></p>
+</section>
+
+<!-- ============ APPROVE ============ -->
+<section class="view" id="v-approve" hidden>
+  <header><h2>Who approves: the approval matrix</h2><p>Approval in the city comes before the central data team receives a ticket. The aim is that the team works only on requests the city stands behind, and that a change for one city does not quietly change another. Pick a kind to see its route.</p></header>
+  <div class="pick" id="rpick" aria-label="Kind of request"></div>
+  <div class="route" id="route"></div>
+  <div class="rdet" id="rdet"></div>
+
+  <h3>The whole matrix (proposed)</h3>
+  <div class="scroll"><table><thead><tr><th style="width:11rem">Step</th><th>1 Routine fixes</th><th>2 Additions</th><th>3 New feature</th><th>4 Site problems</th></tr></thead><tbody>
+    <tr><td><b>Raises the ticket</b></td><td>Any user, through the supervisor or the city MIS coordinator</td><td>City MIS coordinator or city programme lead</td><td>City programme lead</td><td>Any user; the city MIS coordinator confirms that it is not one phone only</td></tr>
+    <tr><td><b>Approves in the city</b></td><td>City programme lead (one named person, with a back-up)</td><td>City programme lead</td><td>City head</td><td>None</td></tr>
+    <tr><td><b>Checks against the common core and data protection</b></td><td>Central data team, for access to personal data</td><td>Central data lead</td><td>Central data lead</td><td></td></tr>
+    <tr><td><b>Agrees across cities</b></td><td></td><td>Monthly review of changes, where a common form, report or more than one city is affected</td><td>Programme leadership, at the quarterly review</td><td></td></tr>
+    <tr><td><b>Estimates cost and time</b></td><td></td><td>Central data team; TFSS if code is needed</td><td>TFSS</td><td></td></tr>
+    <tr><td><b>Does the work</b></td><td>Central data team</td><td>Central data team; TFSS for code</td><td>TFSS</td><td>TFSS</td></tr>
+    <tr><td><b>Tests</b></td><td>Central data team</td><td>Central data team, with the city</td><td>Central data team, with one or two cities</td><td>TFSS; central data team checks</td></tr>
+    <tr><td><b>Tells the users and trains</b></td><td>Central data team tells the raiser</td><td>Central data team; the monthly note of changes</td><td>Central data team trains every city</td><td>Central data team tells all cities</td></tr>
+    <tr><td><b>Closes the ticket</b></td><td colspan="4">The person who raised it confirms that it is done. If there is no reply in 5 working days, it closes on its own.</td></tr>
+  </tbody></table></div>
+  <p class="note">The names of the roles differ by city. City programme lead means the person in charge of the programme in the city; city MIS coordinator means the person who looks after data in the city. Each city names its people for each role at the end of this session.</p>
+</section>
+
+<!-- ============ TICKET ============ -->
+<section class="view" id="v-ticket" hidden>
+  <header><h2>The life of a ticket</h2><p>A ticket moves through the same stages whatever its kind. The person who raised it sees the stage and the last remark at every point.</p></header>
+  <div class="route">
+    <div class="st2"><div class="bx end"><b>Raised</b><span>By a user, with the details below</span></div><span class="ar">→</span></div>
+    <div class="st2"><div class="bx"><b>Approved in the city</b><span>Or returned, with a reason</span></div><span class="ar">→</span></div>
+    <div class="st2"><div class="bx"><b>With the central data team</b><span>Looked at, answered or solved</span></div><span class="ar">→</span></div>
+    <div class="st2"><div class="bx tf"><b>Passed to TFSS</b><span>Only if the team cannot solve it</span></div><span class="ar">→</span></div>
+    <div class="st2"><div class="bx"><b>Done</b><span>Change written in the log</span></div><span class="ar">→</span></div>
+    <div class="st2"><div class="bx end"><b>Closed</b><span>The raiser confirms</span></div></div>
+  </div>
+  <div class="pair">
+    <div class="group">
+      <span class="lab">What a ticket must say</span>
+      <ul><li>City and partner organisation.</li><li>Kind of request (1 to 4).</li><li>What is wrong, or what is wanted, in one or two lines.</li><li>Where: the screen, form, question or report, with a screenshot.</li><li>The record number, if it is about a record. Never a person's name, phone number or Aadhaar number in the ticket.</li><li>How many users it affects, and how urgent it is.</li><li>For kinds 2 and 3: why it is needed, who will use it, and how often.</li></ul>
+    </div>
+    <div class="group">
+      <span class="lab">Times allowed (proposed)</span>
+      <div class="scroll"><table style="min-width:0"><thead><tr><th>Kind</th><th>City approval</th><th>First reply</th><th>Done</th></tr></thead><tbody>
+        <tr><td>1 Routine</td><td>2 working days</td><td>1 working day</td><td>5 working days</td></tr>
+        <tr><td>2 Additions</td><td>1 week</td><td>3 working days</td><td>With the next monthly change</td></tr>
+        <tr><td>3 New feature</td><td>At the quarterly review</td><td>2 weeks, with an estimate</td><td>As planned</td></tr>
+        <tr><td>4 Site down</td><td>None</td><td>1 hour, in working hours</td><td>The same day</td></tr>
+        <tr><td>4 Slow</td><td>None</td><td>1 working day</td><td>As agreed with TFSS</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="box"><b>A question is not a ticket.</b> "How do I record a failed visit?" is answered in the city first, by the supervisor or the city MIS coordinator, then from the guides. It becomes a ticket only if the system does not work as the guide says. The questions that come up often are added to the guides.</div>
+  <p class="note">A request made by phone or WhatsApp is turned into a ticket before any work starts, by the person who receives it. This keeps the log complete. The ticket tool is to be chosen with TFSS; a tool on the same site as the MIS lets a ticket link to the screen or record it is about.</p>
+</section>
+
+<!-- ============ LIMITS ============ -->
+<section class="view" id="v-limits" hidden>
+  <header><h2>Limits on customisation, and the change log</h2><p>Cities differ, and the system has to allow for it. But some parts are shared by every city, and a change there changes everyone's data. The line between the two is drawn here.</p></header>
+  <div class="pair">
+    <div class="group"><span class="lab">A city may ask for these (kind 1 or 2)</span><ul><li>Options for a question that only the city uses.</li><li>Labels and help text in the local language.</li><li>Its own reports and dashboards, built from the common data.</li><li>Its own schemes, set up through the common scheme set-up (Session 7).</li><li>Questions of its own, added after the common ones, if they pass the data protection test (Session 5).</li><li>Its own names for the levels and roles, shown on screen.</li></ul></div>
+    <div class="group"><span class="lab">A city may not change these on its own</span><ul><li>A question in the common core, its options or its answer codes.</li><li>The common status words (Session 4).</li><li>Who may see personal data, and at which level (Session 2).</li><li>A common report or dashboard used to compare cities.</li><li>Anything that changes another city's data or screens.</li></ul><p class="note">These need the monthly review of changes, where every city is heard.</p></div>
+  </div>
+  <h3>The central log of changes</h3>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>City</th><th>What changed</th><th>Ticket</th><th>Approved by</th><th>Users told</th></tr></thead><tbody>
+    <tr><td>12 Jan</td><td>North East</td><td>House type: options for stilt dwellings and tin houses added (city only)</td><td>T-0142</td><td>City programme lead</td><td>Field team, 10 Jan</td></tr>
+    <tr><td>15 Jan</td><td>All</td><td>Common report "Papers pending by street" added</td><td>T-0127</td><td>Monthly review</td><td>Note of changes, January</td></tr>
+    <tr><td>20 Jan</td><td>Bangalore</td><td>Login removed for a staff member who left</td><td>T-0150</td><td>City programme lead</td><td></td></tr>
+  </tbody></table></div>
+  <p class="note">Sample rows, to show the form of the log. Every change made by the central data team or TFSS is written here, with the ticket it came from.</p>
+  <div class="box"><b>Before a form changes, the field team is told.</b> A change to a form in use reaches the field team at least two days before it appears on their phones, with one line on what is different. A short note of all changes goes to every city each month.</div>
+</section>
+
+<!-- ============ ROLES ============ -->
+<section class="view" id="v-roles" hidden>
+  <header><h2>Support roles</h2><p>Support comes at three levels. Most questions should be settled in the city; most changes by the central data team; only code and the server by TFSS.</p></header>
+  <div class="route">
+    <div class="st2"><div class="bx"><b>In the city</b><span>Supervisor and city MIS coordinator: how-to questions, first check of a problem, raising tickets</span></div><span class="ar">→</span></div>
+    <div class="st2"><div class="bx"><b>Central data team</b><span>Tickets of kinds 1 to 3, training, set-up, data checks</span></div><span class="ar">→</span></div>
+    <div class="st2"><div class="bx tf"><b>TFSS</b><span>Code, the server, site problems, new modules</span></div></div>
+  </div>
+
+  <h3>The central data team</h3>
+  <div class="scroll"><table><thead><tr><th style="width:12rem">Role</th><th>What it covers</th><th style="width:11rem">For whom</th><th style="width:10rem">How often</th></tr></thead><tbody>
+    <tr><td><b>Ticket desk</b></td><td>Answers and solves tickets of kinds 1 and 2; passes to TFSS, with what was tried, only what it cannot solve; keeps the change log.</td><td>All cities</td><td>Every working day</td></tr>
+    <tr><td><b>Contact for a group of cities</b></td><td>One team member looks after three or four cities: knows their set-up, is their first contact, attends their reviews.</td><td>The cities in the group</td><td>Ongoing; a call every two weeks</td></tr>
+    <tr><td><b>Training our staff</b></td><td>The system for each role: field worker, supervisor, city MIS coordinator, city lead. No login is given before this training.</td><td>Our staff</td><td>At joining, and when a module is added</td></tr>
+    <tr><td><b>Training partner staff</b></td><td>The same training for staff of partner organisations; one trainer in each partner is trained to train others.</td><td>Partner organisations</td><td>At the start with a partner, and for new staff</td></tr>
+    <tr><td><b>Refresher training</b></td><td>Short sessions on what is often done wrong, and on what has changed.</td><td>All users</td><td>Every six months, and when the data checks show repeated errors</td></tr>
+    <tr><td><b>Guides and help</b></td><td>Short guides and videos for each task, in the local languages (Session 6); a list of common questions.</td><td>All users</td><td>Updated with each change</td></tr>
+    <tr><td><b>Set-up for a city</b></td><td>Forms, levels, streets, users and schemes when a city or a partner starts (Sessions 4, 5 and 7).</td><td>New cities and partners</td><td>At the start</td></tr>
+    <tr><td><b>Data checks</b></td><td>Regular checks for errors and gaps; correction tasks to the field team (Session 8).</td><td>All cities</td><td>Weekly</td></tr>
+    <tr><td><b>Reports and dashboards</b></td><td>Builds and keeps the common ones; builds city ones on a ticket of kind 2.</td><td>All cities</td><td>As set</td></tr>
+    <tr><td><b>Access and logins</b></td><td>Gives, changes and removes logins on an approved ticket; removes them when staff leave; checks the list each quarter (Session 2).</td><td>All cities</td><td>On request; quarterly check</td></tr>
+    <tr><td><b>Working with TFSS</b></td><td>Passes on tickets, agrees what goes into each monthly change, tests it before release.</td><td>TFSS</td><td>A weekly call</td></tr>
+  </tbody></table></div>
+
+  <div class="pair">
+    <div class="group"><span class="lab">TFSS</span><ul><li>Runs the site: server size, storage, backups, security updates.</li><li>Site problems (kind 4), at the times agreed.</li><li>Code changes passed on by the central data team.</li><li>New features and modules (kind 3), with an estimate first.</li><li>Tells the central data team before any planned downtime.</li></ul></div>
+    <div class="group"><span class="lab">The city</span><ul><li>Names a city programme lead (approver) and a city MIS coordinator (contact), each with a back-up.</li><li>Answers how-to questions first, from the guides.</li><li>Raises tickets with the details asked for.</li><li>Tells the central data team when staff join or leave.</li><li>Sends one person to the monthly review of changes.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ DECIDE ============ -->
+<section class="view" id="v-decide" hidden>
+  <header><h2>To decide</h2><p>Each point has what we propose. Please mark your view and add a comment where you differ. For the approvers, pick the role you would name.</p></header>
+  <p class="st" id="need" hidden>Please <a href="/workshop/">join the workshop</a> first. Your views are saved with your name and city.</p>
+  <div class="group" id="decs"></div>
+  <div class="dec" id="citybox">
+    <b id="l-city">Anything specific to your city</b>
+    <p class="s">For example who would approve in your city, who your contact person is, or the training your staff and partners need first.</p>
+    <textarea id="t-city" maxlength="3000"></textarea>
+  </div>
+  <p class="st" id="st"></p>
+</section>
+
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  /* ---------- tabs ---------- */
+  var TABS=['start','kinds','approve','ticket','limits','roles','decide'];
+  function show(){
+    var id=(location.hash||'').replace('#',''); if(TABS.indexOf(id)<0) id='start';
+    TABS.forEach(function(t){ $('v-'+t).hidden=(t!==id) });
+    Array.prototype.forEach.call($('tabs').children,function(a){ if(a.getAttribute('href')==='#'+id) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current') });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',show);
+
+  /* ---------- exercise: which kind is it? [request, kind, why] ---------- */
+  var EX=[
+   ['Add "Stilt dwelling" as an option to the house type question in our city.',1,'A change to the options of a question. If the question is in the common core, the central data team also checks that the new option fits a common answer code.'],
+   ['The cluster dashboard shows 120 households, but the list for the cluster has 112.',1,'An error in a dashboard figure.'],
+   ['A new field worker has joined and needs a login for two streets.',1,'Access and an assignment. The city approves; the central data team gives the login after the training.'],
+   ['The task to get the bank account does not close when the account is recorded.',1,'A workflow that does not work as set up. If the central data team finds that the code is at fault, it passes the ticket to TFSS.'],
+   ['Add a question: is the settlement in the hills or the plains?',2,'A new field in an existing form. It passes the data protection test, and goes to the monthly review if it is to be asked in every city.'],
+   ['A monthly report of pensions sanctioned, by ward.',2,'A new report from data the system already holds.'],
+   ['A module to record attendance at the creches.',3,'Something the system does not do at all.'],
+   ['Check the status of applications directly on the State service portal.',3,'A link with a government portal: a new feature, with cost and time to estimate.'],
+   ['Nobody in the city can open the site since this morning.',4,'The site itself. Straight to TFSS, with the central data team told.'],
+   ['Move 40 households from one field worker to another.',1,'An assignment within what the system already does.']
+  ];
+  var KN=['','Routine fix','Addition','New feature','Site problem'], exA={};
+  function drawEx(){
+    var right=0, done=0;
+    $('exs').innerHTML=EX.map(function(x,i){
+      var a=exA[i]; if(a){done++; if(a===x[1]) right++}
+      return '<div class="ex" data-i="'+i+'"><b>'+(i+1)+'. '+esc(x[0])+'</b><div class="pick">'+[1,2,3,4].map(function(k){return '<button type="button" data-k="'+k+'" aria-pressed="'+(a===k)+'">'+k+' '+KN[k]+'</button>'}).join('')+'</div>'+
+        (a?'<div class="ans '+(a===x[1]?'ok':'no')+'"><b>'+(a===x[1]?'Yes, ':'Proposed: ')+'kind '+x[1]+', '+KN[x[1]].toLowerCase()+'.</b> '+esc(x[2])+'</div>':'')+'</div>';
+    }).join('');
+    $('score').textContent=done?('You picked the proposed kind for '+right+' of '+done+'.'):'';
+  }
+  $('exs').addEventListener('click',function(e){ var b=e.target.closest('[data-k]'); if(!b) return; exA[b.closest('.ex').getAttribute('data-i')]=+b.getAttribute('data-k'); drawEx() });
+  drawEx();
+
+  /* ---------- route for each kind: steps [title, who, end?, tfss?] ---------- */
+  var RT={
+   1:{steps:[['Raised','Any user, through the supervisor or the city MIS coordinator',1],['Approved in the city','City programme lead'],['Solved','Central data team'],['Closed','The raiser confirms',1]],
+      m:'Most tickets are of this kind. The city approval is a quick check that the request is real and wanted, not a committee. Where the request is for access to personal data, the central data team also checks it against the data protection rules agreed in Session 2.',tf:'Passed to TFSS only if the central data team finds that the code is at fault.'},
+   2:{steps:[['Raised','City MIS coordinator or city programme lead',1],['Approved in the city','City programme lead'],['Checked','Central data lead: common core and data protection'],['Agreed across cities','Monthly review, if a common form or report changes'],['Built and tested','Central data team; TFSS for code'],['Released','In the monthly change, with a note to all cities',1]],
+      m:'An addition in one city can become a difference that cannot be compared later. So the central data lead checks whether the same need exists elsewhere and whether it belongs in the common core. A new question about a person must pass the data protection test (Session 5).',tf:'TFSS is asked only where the change needs code, with an estimate first.'},
+   3:{steps:[['Raised','City programme lead, with a written note',1],['Supported in the city','City head'],['Checked','Central data lead'],['Estimated','TFSS: cost and time'],['Decided','Programme leadership, at the quarterly review'],['Built','TFSS'],['Tested and trained','Central data team, with one or two cities',1]],
+      m:'A new feature costs money and time for all cities. The note says what the need is, who will use it, in how many cities, and what is done now without it. Requests from several cities for the same need are taken together.',tf:'TFSS builds it, after the decision.'},
+   4:{steps:[['Raised','Any user; the city MIS coordinator confirms it is not one phone only',1],['With TFSS','At once, no approval',0,1],['Fixed','TFSS; central data team informed'],['Told','Central data team tells all cities',1]],
+      m:'No approval is needed: a site that does not open stops the work of every city. The city MIS coordinator first checks that it is not a problem of one phone or one connection, because those are answered in the city.',tf:'Straight to TFSS. This is the only kind that does not go through the central data team first.'}
+  };
+  var rk=1;
+  function drawRoute(){
+    $('rpick').innerHTML=[1,2,3,4].map(function(k){return '<button type="button" data-r="'+k+'" aria-pressed="'+(k===rk)+'">'+k+' '+KN[k]+'</button>'}).join('');
+    var r=RT[rk];
+    $('route').innerHTML=r.steps.map(function(s,i){return '<div class="st2"><div class="bx'+(s[2]?' end':'')+(s[3]?' tf':'')+'"><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></div>'+(i<r.steps.length-1?'<span class="ar">→</span>':'')+'</div>'}).join('');
+    $('rdet').innerHTML='<p>'+esc(r.m)+'</p><p class="note"><b>TFSS:</b> '+esc(r.tf)+'</p>';
+  }
+  $('rpick').addEventListener('click',function(e){ var b=e.target.closest('[data-r]'); if(!b) return; rk=+b.getAttribute('data-r'); drawRoute() });
+  drawRoute();
+
+  /* ---------- responses: [id, title, proposal, options (default: agree set)] ---------- */
+  var AG=['Agree','Disagree','Rephrase','Needs discussion'];
+  var D=[
+   ['D1','One ticket system for every request','Proposed: every request for a change or for help with the system is a ticket. A request made by phone or WhatsApp is turned into a ticket before work starts.'],
+   ['D2','Who approves a routine fix (kind 1) in the city','Proposed: the city programme lead, with a named back-up. Pick the role you would name.',['City programme lead','City MIS coordinator','Partner organisation lead','No approval needed','Needs discussion']],
+   ['D3','Who approves an addition (kind 2)','Proposed: the city programme lead, then the central data lead; the monthly review of changes where a common form, report or more than one city is affected.',['As proposed','City lead only','Central data lead only','Monthly review for every addition','Needs discussion']],
+   ['D4','Who approves a new feature or module (kind 3)','Proposed: programme leadership, at a quarterly review, on a written note with an estimate of cost and time from TFSS.',['As proposed','Central data lead and TFSS','Each city head for its own city','Needs discussion']],
+   ['D5','TFSS receives a ticket only through the central data team','Proposed: yes, for kinds 1 to 3, with what was tried. Site problems (kind 4) go straight to TFSS.'],
+   ['D6','Times allowed','Proposed: as in the table on the Life of a ticket tab. Routine fixes done in 5 working days; additions with the monthly change; site down answered in 1 hour.'],
+   ['D7','Limits on customisation','Proposed: as on the Limits tab. A city may not change the common core, the status words, access to personal data or a common report on its own.'],
+   ['D8','A central log of changes, and a monthly note to every city','Proposed: yes. The field team is told at least two days before a form changes.'],
+   ['D9','One central data team member as the contact for a group of cities','Proposed: yes, three or four cities each, with a call every two weeks.'],
+   ['D10','Training before a login; a refresher every six months','Proposed: no login before the training for the role; one trainer in each partner; a refresher every six months and when the data checks show repeated errors.']
+  ];
+  var get=function(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  var dev=''; try{dev=localStorage.getItem('ws-device')||''}catch(e){}
+  var who=get('ws-who'), ok=who&&who.name&&who.team&&dev;
+  var R=get('ws-s10-support')||{items:{},city:''}; if(!R.items) R.items={};
+  function drawDec(){
+    $('decs').innerHTML=D.map(function(d,i){
+      var it=R.items[d[0]]||{};
+      return '<div class="dec" data-id="'+d[0]+'"><b>'+(i+1)+'. '+esc(d[1])+'</b><p class="s">'+esc(d[2])+'</p>'+
+        (ok?'<div class="ch">'+(d[3]||AG).map(function(o){return '<button type="button" aria-pressed="'+(it.v===o)+'">'+esc(o)+'</button>'}).join('')+'</div><textarea maxlength="1500" placeholder="Comment (optional)">'+esc(it.c||'')+'</textarea>':'')+'</div>';
+    }).join('');
+  }
+  $('need').hidden=!!ok; $('citybox').hidden=!ok;
+  if(ok){ $('l-city').textContent='Anything specific to '+who.team; $('t-city').value=R.city||''; $('st').textContent='Saves as you go, as '+who.name+', '+who.team+'.' }
+  drawDec();
+  var tmr=null,busy=false,again=false;
+  function flush(){
+    if(!ok) return; if(busy){again=true;return} busy=true;
+    try{localStorage.setItem('ws-s10-support',JSON.stringify(R))}catch(e){}
+    fetch(window.WS_CFG.api+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev,session:'s10-support',name:who.name,team:who.team,payload:{v:1,items:R.items,city:R.city,at:new Date().toISOString()}})})
+      .then(function(r){ if(!r.ok) throw 0; $('st').className='st ok'; $('st').textContent='Saved.' })
+      .catch(function(){ $('st').className='st'; $('st').textContent='Not saved yet. It will try again on your next change.' })
+      .then(function(){ busy=false; if(again){again=false;flush()} });
+  }
+  function queue(){clearTimeout(tmr);tmr=setTimeout(flush,900)}
+  $('decs').addEventListener('click',function(e){
+    var b=e.target.closest('.ch button'); if(!b) return;
+    var id=b.closest('.dec').getAttribute('data-id'), it=R.items[id]||(R.items[id]={});
+    it.v=(it.v===b.textContent)?'':b.textContent; it.t=new Date().toISOString();
+    Array.prototype.forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',String(x.textContent===it.v))});
+    queue();
+  });
+  $('decs').addEventListener('input',function(e){
+    if(e.target.tagName!=='TEXTAREA') return;
+    var id=e.target.closest('.dec').getAttribute('data-id'), it=R.items[id]||(R.items[id]={});
+    it.c=e.target.value; it.t=new Date().toISOString(); queue();
+  });
+  $('t-city').addEventListener('input',function(){R.city=this.value;queue()});
+  show();
+})();
+</script>
+<script src="/workshop/nav.js" defer></script>
+</body>
+</html>
