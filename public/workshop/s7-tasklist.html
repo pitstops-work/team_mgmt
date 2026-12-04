@@ -61,23 +61,51 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nums span{font-size:.82rem;color:var(--muted)}
 .nums .all{background:var(--tint)}
 
-/* flow chart */
+/* flow chart: a main line going down; a question sends one answer down and the other to the side */
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick span{font-size:.8rem;color:var(--muted);margin-right:2px}
+.pick button{font:inherit;font-size:.86rem;padding:6px 12px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);cursor:pointer}
+.pick button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .flow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@media(min-width:860px){.flow{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.fdet{position:sticky;top:112px}}
-.fl{display:flex;flex-direction:column}
-.fn{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:3px;padding:9px 12px;cursor:pointer}
-.fn .no{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem;font-weight:600}
-.fn .tt{flex:1;min-width:0;font-weight:600}
-.fn .tt small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
-.fn .ct{flex:none;font-variant-numeric:tabular-nums;font-size:.86rem;color:var(--muted)}
-.fn.q{border-style:dashed}
-.fn.end{background:var(--tint)}
-.fn[aria-current="step"]{border:2px solid var(--accent);background:#eef2f8;padding:8px 11px}
-.fn[aria-current="step"] .no{background:var(--accent);border-color:var(--accent);color:#fff}
-.fn.seen .no{background:var(--tint)}
-.arr{height:16px;margin-left:calc(12px + .85rem);border-left:1px solid var(--line)}
-.side{margin-left:28px}
-.fn.side{width:calc(100% - 28px)}
+@media(min-width:860px){.flow{grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:start}.fdet{position:sticky;top:112px}}
+.chart{--gap:34px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) var(--gap) minmax(0,1fr);align-items:center}
+.fm,.fs{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.fb{position:relative;font:inherit;font-size:.86rem;line-height:1.3;color:var(--ink);text-align:center;background:#fff;border:1.5px solid #6b7480;border-radius:3px;padding:9px 8px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.fb em{font-style:normal;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.fb.start,.fb.end,.fb.stop{border-radius:22px;background:var(--tint)}
+.fb.stop{border-color:var(--no)}
+.fb.end{border-color:var(--ok)}
+.fb.q{border:0;background:#dfe6ef;padding:12px 20px;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);font-weight:600}
+.fb[aria-current="step"]{outline:3px solid var(--accent);outline-offset:2px}
+.fb.q[aria-current="step"]{background:var(--accent);color:#fff;outline:0}
+.fh{position:relative;height:1.5px;background:#6b7480}
+.fh::after{content:"";position:absolute;right:-1px;top:-4px;border:4.5px solid transparent;border-left-color:#6b7480;border-right:0}
+.fh i,.fv i,.fe i,.fx i{font-style:normal;font-size:.72rem;font-weight:600;background:#fff;padding:0 3px;color:var(--ink)}
+.fh i{position:absolute;left:50%;top:-1.25em;transform:translateX(-50%);background:transparent}
+.fc{position:relative;height:34px}
+.fv{position:absolute;left:calc((100% - var(--gap))/4);top:0;bottom:0;width:1.5px;background:#6b7480}
+.fv::after{content:"";position:absolute;left:-3.75px;bottom:-1px;border:4.5px solid transparent;border-top-color:#6b7480;border-bottom:0}
+.fv i{position:absolute;left:6px;top:6px}
+.fc.ret{height:46px}
+.fc.ret .fv i{top:23px}
+.fe{position:absolute;left:calc((100% - var(--gap))/4 + 6px);right:calc((100% - var(--gap))/4);top:0;height:17px;border-right:1.5px solid #6b7480;border-bottom:1.5px solid #6b7480}
+.fe::after{content:"";position:absolute;left:-5px;bottom:-5px;border:4.5px solid transparent;border-right-color:#6b7480;border-left:0}
+.fe i{position:absolute;right:6px;bottom:1px;font-weight:400;color:var(--muted)}
+.fx{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:20px;position:relative}
+.fx::before{content:"";position:absolute;left:25%;right:25%;top:-12px;height:12px;border:1.5px solid #6b7480;border-bottom:0}
+.fx::after{content:"";position:absolute;left:50%;top:-20px;height:8px;border-left:1.5px solid #6b7480}
+.fx>div{display:flex;flex-direction:column;gap:2px;text-align:center}
+.fx .fb{font-size:.78rem;padding:7px 4px}
+.steps{margin:0;padding-left:1.4rem}
+.steps>li{margin:8px 0}
+.lk{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline}
+.lk[aria-current="step"]{background:#dfe6ef}
+.steps ul .lk{font-weight:400}
+.key{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;color:var(--muted);align-items:center}
+.key b{display:inline-block;font-weight:400;padding:2px 10px;border:1.5px solid #6b7480;color:var(--ink)}
+.key .ks{border-radius:12px;background:var(--tint)}
+.key .kq{border:0;background:#dfe6ef;padding:3px 14px;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
 .fdet{border:1px solid var(--line);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .fdet h3{font-size:1.1rem}
 .meta{display:flex;flex-wrap:wrap;gap:6px}
@@ -132,7 +160,7 @@ textarea{font:inherit;width:100%;min-height:64px;padding:8px 10px;border:1px sol
     <span class="lab">How this session runs</span>
     <details class="row" open><summary><span class="k">1</span><span class="t">The idea<span class="s">Any programme can create tasks: entitlements, elderly care, children, or any other component.</span></span></summary><div class="body"><p>The design of the programme decides which tasks exist. The data decides who gets which task.</p></div></details>
     <details class="row"><summary><span class="k">2</span><span class="t">One scheme as the example: old age pension<span class="s">How a scheme is set up, in plain terms.</span></span></summary><div class="body"><p>See <a href="#setup">Scheme set-up</a>: who is included, who is left out, the papers, the days each stage normally takes, and who does what.</p></div></details>
-    <details class="row"><summary><span class="k">3</span><span class="t">The real process, as a flow chart<span class="s">Click through each step; see how many elders are at each step.</span></span></summary><div class="body"><p>See <a href="#flow">Process flow</a>. The steps come from doing real cases, not only from the published rule.</p></div></details>
+    <details class="row"><summary><span class="k">3</span><span class="t">The real process, as a flow chart<span class="s">From start to finish, with a yes and a no at each question; a flow chart for each paper.</span></span></summary><div class="body"><p>See <a href="#flow">Process flow</a>. The steps come from doing real cases, not only from the published rule.</p></div></details>
     <details class="row"><summary><span class="k">4</span><span class="t">Each stage becomes a task<span class="s">The kinds of tasks, who gets them, and what closes them.</span></span></summary><div class="body"><p>See <a href="#tasks">Tasks</a>.</p></div></details>
     <details class="row"><summary><span class="k">5</span><span class="t">A working day<span class="s">How a field worker picks the day's work; what the supervisor sees. Shown live on a test login.</span></span></summary><div class="body"><p>See <a href="#day">A working day</a>.</p></div></details>
     <details class="row"><summary><span class="k">6</span><span class="t">The decision<span class="s">How tasks should be allotted: by the system, by the worker's choice, by the supervisor's plan, or a mix.</span></span></summary><div class="body"><p>See <a href="#decide">To decide</a>. Please give your view there.</p></div></details>
@@ -142,32 +170,45 @@ textarea{font:inherit;width:100%;min-height:64px;padding:8px 10px;border:1px sol
 
 <!-- ============ SET-UP ============ -->
 <section class="view" id="v-setup" hidden>
-  <header><h2>Setting up a scheme: the common minimum</h2><p>Before the system can create any task for a scheme, these ten things have to be written down. The right-hand column shows them for the old age pension example.</p></header>
+  <header><h2>Setting up a scheme: the common minimum</h2><p>First, what the government has published. Then the ten things the programme writes down before the system can create any task. The example is the old age pension.</p></header>
+  <h3>1. What is published about the scheme</h3>
+  <div class="scroll"><table style="min-width:0"><tbody>
+    <tr><th style="width:6.5rem">Name</th><td>Indira Gandhi National Old Age Pension Scheme, as given in Tamil Nadu. In records and in the field it is called old age pension (OAP); in Tamil, mudhiyor uthavi thogai.</td></tr>
+    <tr><th>Who can get it</th><td>A person aged 60 or above who is destitute, that is, without a reliable means of support.</td></tr>
+    <tr><th>Papers listed</th><td>Aadhaar, proof of age, a bank account in the person's own name, a photograph, and an Aadhaar consent form.</td></tr>
+    <tr><th>Where to apply</th><td>Online on the State's e-Sevai service portal, or at an e-Sevai centre or common service centre. The taluk office deals with the application.</td></tr>
+    <tr><th>Amount</th><td>A monthly pension paid into the bank account, at the rate notified by the State.</td></tr>
+  </tbody></table></div>
+  <p class="note">Taken from public pages (<a href="https://myscheme.gov.in/schemes/ignoapstn" rel="noopener">myscheme.gov.in</a>, <a href="https://chennai.nic.in/oap-eligibility/" rel="noopener">chennai.nic.in</a>) on 4 December 2026. Please check the current rule before use.</p>
+  <div class="box"><b>Why this is not enough to start work:</b> the published page does not say which paper to check first, what an office will ask for in practice, which alternative paper is accepted, or what to do when a paper is wrong. That comes only from doing real cases. The set-up below is written after that.</div>
+  <h3>2. How the programme sets it up</h3>
   <div class="scroll"><table><thead><tr><th style="width:3rem">No.</th><th>What has to be set</th><th>Old age pension (example)</th></tr></thead><tbody>
     <tr><td>1</td><td><b>The scheme</b><br>Name, and whether it is for a person or a household. The number that identifies the application.</td><td>For a person. The application is identified by the applicant's registration number on the State's service portal.</td></tr>
     <tr><td>2</td><td><b>Who is included</b><br>Each rule names the answer in the profile that it reads.</td><td>Living in the area (status Active). Age 60 or above, worked out from the date of birth.</td></tr>
     <tr><td>3</td><td><b>Who is left out</b></td><td>Already receiving a government pension. A household where another member already receives a pension. A household with an earning adult male member aged 18 to 59 without a disability (as applied by the programme team after real cases).</td></tr>
-    <tr><td>4</td><td><b>Not sure</b><br>What to do when the answer is missing or unclear.</td><td>"Receiving a pension, but which one is not known" becomes a task to confirm, not a guess.</td></tr>
+    <tr><td>4</td><td><b>Not sure</b><br>What to do when the answer is missing or unclear.</td><td>"Receiving a pension, but which one is not known" becomes a task to confirm, not a guess. A remark in an old record that mentions a pension is also picked up and marked for checking.</td></tr>
     <tr><td>5</td><td><b>Papers needed, in order</b><br>For each paper: what must be true, where it is obtained, and the days it normally takes.</td><td>Ration card with the elder's name on it. Aadhaar with correct details and a linked mobile number. An active bank account. A signed self-declaration and a signed Aadhaar consent form.</td></tr>
-    <tr><td>6</td><td><b>What comes before a paper</b></td><td>The ration card comes first: without the name on it, nothing else starts. A bank account needs Aadhaar and one more identity paper.</td></tr>
+    <tr><td>6</td><td><b>What comes before a paper</b></td><td>The key paper is checked first. Here it is the ration card: if the household has none, the case cannot move, so no other paper is collected. An Aadhaar or a bank account can still be obtained or corrected, so they come after.</td></tr>
     <tr><td>7</td><td><b>Stages, and the days allowed at each</b><br>When to follow up, and what to follow up.</td><td>See the table below.</td></tr>
     <tr><td>8</td><td><b>Who does which step</b><br>Field worker on the phone; supervisor or resource centre where a laptop or an office visit is needed.</td><td>Field worker: visits, papers, forms. Supervisor: ration card name missing, corrections that need an office, cases with three failed visits.</td></tr>
     <tr><td>9</td><td><b>Who confirms a closure</b></td><td>"Cannot proceed" and "Not eligible" recorded by a field worker are confirmed by the supervisor.</td></tr>
     <tr><td>10</td><td><b>Words and help text</b></td><td>The task title, the steps and the help text in the local language.</td></tr>
   </tbody></table></div>
 
-  <h3>Stages and days allowed (example)</h3>
+  <div class="box"><b>The rule behind the order:</b> no effort of a field worker should go waste. Ask first the question that can stop the case. Do not send a worker to collect three papers and then find that the fourth cannot be had. The same thinking decides which families to take up first in a scheme with many benefits.</div>
+  <h3>3. Stages and days allowed (example)</h3>
   <div class="scroll"><table><thead><tr><th>Stage</th><th>What it means</th><th>Task created</th><th class="n">Due within</th><th>Follow up</th></tr></thead><tbody>
     <tr><td>Identified</td><td>The line list shows an elder aged 60 or above.</td><td>None yet; the rules are applied first.</td><td class="n"></td><td></td></tr>
     <tr><td>To confirm</td><td>An answer is missing or unclear.</td><td>Confirm which pension; confirm an unknown paper.</td><td class="n">60 days</td><td>At the next household visit.</td></tr>
     <tr><td>Collecting papers</td><td>Eligible, but one or more papers are not ready.</td><td>Get the next paper (one task, naming the paper).</td><td class="n">30 days</td><td>When the paper's normal days are over.</td></tr>
     <tr><td>Ready to apply</td><td>Every paper is ready.</td><td>Submit the application.</td><td class="n">15 days</td><td></td></tr>
-    <tr><td>Applied</td><td>Application submitted; number recorded.</td><td>Confirm that the benefit has started.</td><td class="n">30 working days, then 45 days</td><td>Check the status when the 30 working days are over.</td></tr>
+    <tr><td>Applied</td><td>Application submitted; number recorded.</td><td>Check the status of the application.</td><td class="n">30 working days</td><td>On the date shown by the task. As cases are completed, the usual number of days is known and the date is set from that.</td></tr>
+    <tr><td>Sanctioned</td><td>The order is issued.</td><td>Print the order and hand it over.</td><td class="n">7 days</td><td></td></tr>
     <tr><td>Active</td><td>The pension is reaching the bank account.</td><td>None. The task closes.</td><td class="n"></td><td></td></tr>
     <tr><td>Not eligible / Cannot proceed</td><td>Left out by a rule, or the case cannot move.</td><td>None, after the supervisor confirms.</td><td class="n"></td><td>Looked at again if the household changes.</td></tr>
   </tbody></table></div>
 
-  <h3>The published rule and the real steps</h3>
+  <h3>4. The published rule and the real steps</h3>
   <p class="note">The published rule is where we start. The steps that the staff are trained on come from doing two or three real cases, with different sets of papers, together with a programme staff member of a partner organisation. Offices do not all follow the same steps, so these points are from our experience and may differ from place to place.</p>
   <div class="scroll"><table><thead><tr><th>What is generally published</th><th>What came up in real cases</th></tr></thead><tbody>
     <tr><td>Age 60 or above; not receiving another pension.</td><td>The records often say only that "a pension" is received. Which pension, and under which number, has to be confirmed at the door.</td></tr>
@@ -182,13 +223,17 @@ textarea{font:inherit;width:100%;min-height:64px;padding:8px 10px;border:1px sol
 
 <!-- ============ FLOW ============ -->
 <section class="view" id="v-flow" hidden>
-  <header><h2>Old age pension: the process, step by step</h2><p>Click a step, or use the buttons, to move through the flow. Each step shows what is checked, who does it, the days it normally takes, and how many elders are at that step.</p></header>
+  <header><h2>Old age pension: the process as a flow chart</h2><p>The flow starts at the top and ends at the bottom. A question sends one answer down and the other to the side. Click any box to see what is checked, who does it and the days it takes. Each paper has its own flow chart.</p></header>
   <div class="nums" id="nums"></div>
-  <p class="note">Sample figures for this demonstration, rounded, as at the start of the work in one programme area. They show the size of each group; they are not a report.</p>
+  <p class="note" id="numnote">Sample figures for this demonstration, rounded, as at the start of the work in one programme area. They show the size of each group; they are not a report.</p>
+  <div class="pick" id="fpick" aria-label="Which flow chart"></div>
+  <div class="pick"><span>View as</span><span id="fmode" class="pick"></span></div>
+  <div class="key"><span>Key:</span><b class="ks">start or end</b><b class="kq">question</b><b>action</b></div>
   <div class="flow">
-    <div class="fl" id="fl"></div>
+    <div id="fl"></div>
     <div class="fdet" id="fdet" aria-live="polite"></div>
   </div>
+  <p class="note">These flow charts were written with the programme staff of partner organisations after doing real cases, and they are corrected each time an office asks for something new. More complex schemes need more than one flow: for a workers' welfare board, for example, registration is one flow and each benefit after registration is another. There the first step is to see which benefit a family can actually get, and to take up registration first for those families.</p>
 </section>
 
 <!-- ============ TASKS ============ -->
@@ -210,6 +255,8 @@ textarea{font:inherit;width:100%;min-height:64px;padding:8px 10px;border:1px sol
     <tr><td>Confirm which pension</td><td>"Receiving a pension" is recorded without the scheme.</td><td>Field worker</td><td class="n">60 days</td><td>The scheme and number are recorded.</td></tr>
     <tr><td>Get a paper</td><td>A person is eligible and a paper is missing.</td><td>Field worker; supervisor where an office is needed</td><td class="n">30 days</td><td>The paper is recorded; the next paper's task appears.</td></tr>
     <tr><td>Submit the application</td><td>Every paper is ready.</td><td>Field worker</td><td class="n">15 days</td><td>The application number and date are recorded.</td></tr>
+    <tr><td>Check the status of the application</td><td>The application number is recorded.</td><td>Field worker</td><td class="n">30 working days</td><td>Sanction or refusal is recorded.</td></tr>
+    <tr><td>Print the order and hand it over</td><td>The sanction is recorded.</td><td>Field worker</td><td class="n">7 days</td><td>The hand-over is recorded.</td></tr>
     <tr><td>Confirm that the benefit has started</td><td>The application is submitted or sanctioned.</td><td>Field worker</td><td class="n">45 days</td><td>The first payment is recorded.</td></tr>
     <tr><td>Confirm a closure</td><td>A worker proposes "Cannot proceed" or "Not eligible".</td><td>Supervisor</td><td class="n">7 days</td><td>The supervisor confirms or returns it.</td></tr>
     <tr><td>Correct a record</td><td>A check finds an error in a record.</td><td>Field worker</td><td class="n">as set</td><td>The record is corrected.</td></tr>
@@ -272,87 +319,120 @@ textarea{font:inherit;width:100%;min-height:64px;padding:8px 10px;border:1px sol
   var NUMS=[['6,900','Elders aged 60 or above in the line list','all'],['1,320','Receiving the old age pension'],['4,650','"Receiving a pension", which one not known'],['190','Left out by the household rules'],['360','Collecting papers'],['100','Ready to apply'],['20','Applied, waiting'],['260','Closed, or outside the programme area']];
   $('nums').innerHTML=NUMS.map(function(n){return '<div'+(n[2]?' class="'+n[2]+'"':'')+'><b>'+n[0]+'</b><span>'+esc(n[1])+'</span></div>'}).join('');
 
-  /* ---------- the flow ----------
-     id, kind (q = a question, a = an action, end = an end point), title, short line, count, who, days, checks, meaning, moves [label, to, style] ; side = shown indented (a branch) */
-  var F=[
-   {id:'a',kind:'a',t:'Elder found in the line list',s:'Age 60 or above, living in the area',n:'6,900',who:'The system',days:'Every night',
-    c:['Status of the person is Active.','Age is worked out from the date of birth, not from the age that was told.','The household is inside the programme area.'],
-    m:'Nobody prepares this list. Every person who turns 60, or is newly listed, comes in on their own. This is why the date of birth has to be recorded well at listing.',
-    go:[['Next','b','pri']]},
-   {id:'b',kind:'q',t:'Already receiving a pension?',s:'Old age, widow, disability or any other',n:'5,970 said yes',who:'Field worker, at the door',days:'Task due in 60 days',
-    c:['Ask to see the passbook entry or the order.','Record which pension, and the number.','If another member of the household receives a pension, record that member.'],
-    m:'At the start, the records of 4,650 elders said only that a pension is received. So the first round of work was to confirm which pension. 1,320 were confirmed as receiving the old age pension.',
-    go:[['Yes','b1','yes'],['No','c','no']]},
-   {id:'b1',side:1,kind:'end',t:'Receiving: record the scheme and close',s:'No application needed',n:'1,320 confirmed · 4,650 to confirm',who:'Field worker',days:'',
-    c:['Scheme name and number recorded on the person.','The household is marked, so that the rule for other members can be applied.'],
-    m:'This closes the task. If the elder turns out not to be receiving any pension, the case comes back into the flow at the next step.',
-    go:[['Back to the question','b',''],['Go on with "No"','c','pri']]},
-   {id:'c',kind:'q',t:'Left out by a household rule?',s:'Another pension in the house; an earning adult male member',n:'190 left out',who:'The system, from the household record',days:'At once',
-    c:['Another living member already receives a pension.','A male member aged 18 to 59, without a disability, lives in the household.','If two elders in one house are both eligible, both are shown; the field worker decides with the family.'],
-    m:'These rules were written after real cases were refused. The reason is written on the record in plain words, with the member\'s name, so that the field worker can explain it to the family. If the household changes, the case is looked at again.',
-    go:[['Yes, left out','c1','no'],['No','d','yes']]},
-   {id:'c1',side:1,kind:'end',t:'Not eligible, with the reason',s:'Looked at again if the household changes',n:'190',who:'The system; supervisor confirms where a worker proposes it',days:'',
-    c:['The reason names the rule and the member.'],m:'No task is created for these elders. They remain in the list and can be seen with the reason.',
-    go:[['Back','c',''],['Go on with "No"','d','pri']]},
-   {id:'d',kind:'q',t:'Ration card: is the elder\'s name on it?',s:'The first paper. Nothing else starts without it',n:'90 waiting here',who:'Field worker checks; supervisor acts',days:'Task due in 30 days',
-    c:['The household has a ration card.','The elder\'s name is on the card, spelt as in Aadhaar.'],
-    m:'A name can be added or corrected, and that step needs an office visit, so it goes to the supervisor. Where the household has no ration card at all, the case could not be taken forward; it is recorded, and the count is used when the matter is raised with the department.',
-    go:[['Name is on the card','e','yes'],['Name missing, or no card','d1','no']]},
-   {id:'d1',side:1,kind:'a',t:'Goes to the supervisor',s:'Add or correct the name; or record that there is no card',n:'90',who:'Supervisor',days:'As the office takes',
-    c:['Papers for adding a name collected from the family.','Application for the change submitted; date recorded.','If no card: recorded as "Cannot proceed", with the reason.'],
-    m:'The field worker\'s task changes to "ration card name missing, referred to the supervisor". The worker is not left holding a task that cannot be done on a phone.',
-    go:[['Back','d',''],['Name added: go on','e','pri']]},
-   {id:'e',kind:'q',t:'Aadhaar: are the details correct?',s:'Name, date of birth, address, linked mobile number',n:'60 waiting here',who:'Field worker; supervisor for corrections',days:'7 to 14 days for a correction',
-    c:['Name and date of birth match the other papers.','Age on Aadhaar is 60 or above.','A mobile number is linked, for the one-time password.'],
-    m:'A change of name or address can be done online and takes about 7 days. A change of date of birth or mobile number needs a visit to a centre and takes 7 to 14 days. Where several elders need the same correction, a camp is arranged for them together.',
-    go:[['Correct','f','yes'],['Needs correction','e1','no']]},
-   {id:'e1',side:1,kind:'a',t:'Correct the Aadhaar',s:'Online, or at a centre or camp',n:'60',who:'Supervisor arranges; field worker goes with the elder',days:'7 to 14 days',
-    c:['Kind of correction recorded.','Date of the request recorded; the task shows when to check again.'],m:'The task stays open with the date on which to check. When the corrected Aadhaar is recorded, the next task appears.',
-    go:[['Back','e',''],['Corrected: go on','f','pri']]},
-   {id:'f',kind:'q',t:'Bank account: is it active?',s:'In the elder\'s own name',n:'70 waiting here',who:'Field worker',days:'1 to 10 days',
-    c:['The account is in the elder\'s name.','It has been used recently; if not, it is made active again at the branch (1 to 3 days).','If there is no account: open one. With Aadhaar and one more identity paper it can be opened in a day; otherwise at a branch or post office with photographs.'],
-    m:'This step has the most variations. The flow chart for it was drawn only after trying each route with real elders: account in use, account not used for long, no account with an identity paper, no account without one.',
-    go:[['Active','g','yes'],['Not active, or no account','f1','no']]},
-   {id:'f1',side:1,kind:'a',t:'Make active again, or open an account',s:'The route depends on the papers the elder holds',n:'70',who:'Field worker, with the elder',days:'1 to 10 days',
-    c:['Route chosen and recorded.','Where a paper is sent by post, the tracking number is recorded.','The account is confirmed as active before applying.'],m:'The task names the route and the papers to carry. It closes when the account is recorded as active.',
-    go:[['Back','f',''],['Account active: go on','g','pri']]},
-   {id:'g',kind:'a',t:'Ready to apply: forms signed, apply on the portal',s:'Self-declaration and consent form; registration number',n:'100',who:'Field worker',days:'Task due in 15 days',
-    c:['Signed self-declaration and signed Aadhaar consent form collected.','Registration number on the service portal created, or an existing one checked.','If an old registration has wrong details: goes to the supervisor to correct at the service centre.','Application submitted; number and date recorded.'],
-    m:'This task appears on its own when the last paper is recorded. Until then the worker sees only the task for the next paper.',
-    go:[['Applied','h','pri']]},
-   {id:'h',kind:'a',t:'Applied: wait, then check',s:'Decision normally within 30 working days',n:'20',who:'Field worker',days:'30 working days',
-    c:['Status checked when the 30 working days are over.','If more papers are asked for, they are recorded and collected.','If refused, the reason is recorded.'],
-    m:'The date to check is worked out from the date of applying. The worker does not have to keep a diary.',
-    go:[['Sanctioned','i','yes'],['Refused or stuck','j','no']]},
-   {id:'i',kind:'end',t:'Benefit started: first payment seen',s:'The case is counted as done only here',n:'1,320 at the start; grows with each case',who:'Field worker confirms',days:'Task due in 45 days',
-    c:['Passbook or message shows the first payment.','Date of first payment recorded.'],
-    m:'A sanction order does not mean that the money has arrived. The task "confirm that the benefit has started" stays open until the payment is seen.',
-    go:[['Start again','a','']]},
-   {id:'j',side:1,kind:'end',t:'Cannot proceed: close with the reason',s:'After a fair effort; confirmed by the supervisor',n:'part of 260',who:'Field worker proposes; supervisor confirms',days:'Supervisor confirms in 7 days',
-    c:['Three visits at the times the family gave, and phone calls, with no response: goes to the supervisor.','The supervisor tries again.','If it still cannot move: closed, with the reason written.'],
-    m:'Closing is part of the process. A case that cannot move is not kept open for ever, and it is not closed quietly either. The reasons are counted, and they show where the scheme itself is the difficulty.',
-    go:[['Back','h',''],['Start again','a','']]}
-  ];
-  var cur='a', seen={};
-  function node(id){for(var i=0;i<F.length;i++) if(F[i].id===id) return F[i]}
-  function drawFlow(){
-    var h='', k=0;
-    F.forEach(function(f,i){
-      if(i) h+='<div class="arr'+(f.side?' side':'')+'"></div>';
-      if(!f.side) k++;
-      h+='<button type="button" class="fn '+f.kind+(f.side?' side':'')+(seen[f.id]?' seen':'')+'" data-id="'+f.id+'"'+(f.id===cur?' aria-current="step"':'')+'><span class="no">'+(f.side?'↳':k)+'</span><span class="tt">'+esc(f.t)+'<small>'+esc(f.s)+'</small></span><span class="ct">'+(/^[0-9]/.test(f.n)?esc(f.n.split(' ')[0]):'')+'</span></button>';
+  /* ---------- the flows ----------
+     N = boxes. kind: start, q (a question), a (an action), end, stop (an end where the case cannot move).
+     FL = flow charts. Each row: [box in the main line, label on the arrow going down, box at the side, label on the side arrow, 'ret' if the side box comes back to the main line]. */
+  var N={
+   a:{k:'start',t:'Elder aged 60 or above, found in the line list',n:'6,900',w:'The system',d:'Every night',c:['Status of the person is Active.','Age is worked out from the date of birth, not from the age that was told.','The household is inside the programme area.'],m:'Nobody prepares this list. Every person who turns 60, or is newly listed, comes in on their own. This is why the date of birth has to be recorded well at listing.'},
+   b:{k:'q',t:'Already receiving a pension?',n:'5,970 said yes',w:'Field worker, at the door',d:'Task due in 60 days',c:['Ask to see the passbook entry or the order.','Record which pension, and the number.','A remark in an old record such as "getting pension" is also picked up and marked for checking.'],m:'At the start, the records of 4,650 elders said only that a pension is received. So the first round of work was a task to confirm which pension. 1,320 were confirmed as receiving the old age pension.'},
+   b1:{k:'end',t:'Record the scheme and number. Close.',n:'1,320 confirmed; 4,650 to confirm',w:'Field worker',c:['Scheme name and number recorded on the person.','The household is marked, so that the rule for other members can be applied.'],m:'No application is needed. If the elder turns out not to be receiving any pension, the case comes back into the flow.'},
+   c:{k:'q',t:'Left out by a household rule?',n:'190 left out',w:'The system, from the household record',d:'At once',c:['Another living member already receives a pension.','A male member aged 18 to 59, without a disability, lives in the household.','If two elders in one house are both eligible, both are shown; the field worker decides with the family.'],m:'These rules were written after real cases were refused. The reason is written on the record in plain words, with the member\'s name, so that the field worker can explain it to the family.'},
+   c1:{k:'end',t:'Not eligible, with the reason',n:'190',w:'The system',c:['The reason names the rule and the member.','Looked at again if the household changes.'],m:'No task is created for these elders, so the field worker does not spend a visit on them.'},
+   d:{k:'q',t:'Ration card with the elder\'s name on it?',n:'90 waiting here',w:'Field worker checks; supervisor acts',d:'Task due in 30 days',sub:'ration',c:['This is the first paper to check, before any other.','The household has a ration card.','The elder\'s name is on the card.'],m:'Without this paper nothing else can be done, so it is asked first. An Aadhaar or a bank account can be obtained or corrected later; a ration card where none is being issued cannot.'},
+   d1:{k:'a',t:'Ration card flow',n:'90',w:'Supervisor',sub:'ration',c:['Name missing: apply to add the name.','No card at all: the case cannot move.'],m:'Open the ration card flow chart to see each step.'},
+   e:{k:'q',t:'Aadhaar with correct details?',n:'60 waiting here',w:'Field worker; supervisor for corrections',d:'7 to 14 days for a correction',sub:'aadhaar',c:['Name and date of birth match the other papers.','Age on Aadhaar is 60 or above.','A mobile number is linked, for the one-time password.'],m:'An Aadhaar problem can be worked around, so it comes after the ration card.'},
+   e1:{k:'a',t:'Aadhaar flow',n:'60',w:'Supervisor arranges; field worker goes with the elder',d:'7 to 14 days',sub:'aadhaar',c:['New Aadhaar, or a correction.'],m:'Open the Aadhaar flow chart to see each step.'},
+   f:{k:'q',t:'Active bank account in the elder\'s name?',n:'70 waiting here',w:'Field worker',d:'1 to 10 days',sub:'bank',c:['The account is in the elder\'s own name.','It has been used recently.'],m:'This paper has the most routes. Each route was tried with real elders before it was written down.'},
+   f1:{k:'a',t:'Bank account flow',n:'70',w:'Field worker, with the elder',d:'1 to 10 days',sub:'bank',c:['Make the account active again, or open one.'],m:'Open the bank account flow chart to see each step.'},
+   g:{k:'a',t:'Get the two forms signed',n:'100 ready to apply',w:'Field worker',d:'Same visit',c:['Self-declaration, signed by the elder.','Aadhaar consent form, signed by the elder.','Both are photographed and attached to the record.'],m:'This task appears on its own when the last paper is recorded.'},
+   h:{k:'a',t:'Apply on the State service portal',n:'100',w:'Field worker',d:'Task due in 15 days',c:['Registration number on the portal created, or an existing one checked.','If an old registration has wrong details: goes to the supervisor to correct at the service centre.','Application number and date recorded.'],m:'When the number is recorded, this task closes and the follow-up task appears.'},
+   i:{k:'a',t:'After applying: follow up to the first payment',n:'20 applied, waiting',w:'Field worker',d:'About 30 working days',sub:'after',c:['Check on the date shown by the task.','Sanctioned: print the order and hand it over.','First payment seen: the work on this scheme is closed.'],m:'Open the "After applying" flow chart to see each step.'},
+   z:{k:'end',t:'Pension received. Work on this scheme closed.',n:'1,320 at the start; grows with each case',w:'Field worker confirms',c:['Date of the first payment recorded.'],m:'A case is counted as done only here.'},
+
+   r0:{k:'start',t:'Ask first: does the household have a ration card?',w:'Field worker',c:['This is the first question for this scheme.','Ask to see the card; record the number and the type.'],m:'If this paper cannot be obtained, no other effort is made on the case. This saves the field worker from collecting other papers that will not be used.'},
+   r1:{k:'q',t:'Household has a ration card?',w:'Field worker',c:['Card seen, or a clear statement by the family.']},
+   r1n:{k:'stop',t:'Cannot proceed. Record and close.',w:'Field worker proposes; supervisor confirms',c:['Recorded as "no ration card".','No other paper is collected for this scheme.','The count is kept, to raise the matter with the department.','If the household gets a card later, the case opens again on its own.'],m:'In our experience new cards were not being issued, so the case could not be taken forward. This may differ by place and time.'},
+   r2:{k:'q',t:'Elder\'s name on the card?',w:'Field worker',c:['Check the list of members on the card.']},
+   r2n:{k:'a',t:'Supervisor: apply to add the name',w:'Supervisor',d:'As the office takes',c:['Papers for adding a member collected from the family.','Application submitted; date recorded.','The field worker\'s task shows "referred to the supervisor".'],m:'This step needs an office or a laptop, so it is not left with the field worker.'},
+   r3:{k:'q',t:'Name spelt as in Aadhaar?',w:'Field worker',c:['Compare the two papers side by side.']},
+   r3n:{k:'a',t:'Note which paper to correct',w:'Field worker; supervisor decides',c:['A small difference can usually be corrected on one of the two papers.','The correction is taken up in that paper\'s flow.'],m:'An error on the card is a second-level problem; the case can still move.'},
+   r9:{k:'end',t:'Ration card ready. Go to the next paper.',w:'The system',c:['The task for this paper closes.','The task for the next paper appears.']},
+
+   h0:{k:'start',t:'Ask to see the Aadhaar',w:'Field worker',c:['Record the number as seen, with the elder\'s consent.']},
+   h1:{k:'q',t:'Has an Aadhaar?',w:'Field worker'},
+   h1n:{k:'a',t:'Enrol at an Aadhaar centre',w:'Field worker goes with the elder',d:'About 2 to 4 weeks',c:['Papers for proof of identity and address carried.','Enrolment slip number recorded.']},
+   h2:{k:'q',t:'Name and address correct?',w:'Field worker'},
+   h2n:{k:'a',t:'Correct online',w:'Supervisor',d:'About 7 days',c:['Needs the mobile number linked to Aadhaar.','Request number and date recorded.']},
+   h3:{k:'q',t:'Date of birth correct, and age 60 or above?',w:'Field worker'},
+   h3n:{k:'a',t:'Correct at a centre or a camp',w:'Supervisor arranges',d:'7 to 14 days',c:['A proof of age is needed.','Where several elders need the same correction, one camp is arranged for them together.']},
+   h4:{k:'q',t:'Mobile number linked?',w:'Field worker'},
+   h4n:{k:'a',t:'Link a number at a centre',w:'Field worker goes with the elder',d:'7 to 14 days',c:['Needed for the one-time password at the time of applying.']},
+   h9:{k:'end',t:'Aadhaar ready. Go to the next paper.',w:'The system',c:['The task for this paper closes.']},
+
+   k0:{k:'start',t:'Ask to see the passbook',w:'Field worker',c:['Account number and branch recorded as seen.']},
+   k1:{k:'q',t:'Has an account in own name?',w:'Field worker',c:['A joint account or a relative\'s account is not accepted.']},
+   k2:{k:'q',t:'Has one more identity paper (PAN)?',w:'Field worker',c:['Asked only where a new account is to be opened.']},
+   k2y:{k:'a',t:'Open an account on the phone',w:'Field worker, with the elder',d:'Within a day',c:['Aadhaar and the identity paper.','Account confirmed as active.']},
+   k2n:{k:'a',t:'Open at a branch or a post office',w:'Field worker goes with the elder',d:'Up to 10 days',c:['Aadhaar, a declaration form in place of the identity paper, and two photographs.','Where photographs are not there, they are arranged first.','Which alternative paper is accepted is written in the task.']},
+   k3:{k:'q',t:'Account used recently?',w:'Field worker',c:['Look at the last entry in the passbook.']},
+   k3n:{k:'a',t:'Make it active again at the branch',w:'Field worker goes with the elder',d:'1 to 3 days',c:['The elder has to be present.','A small deposit or withdrawal is made.']},
+   k9:{k:'end',t:'Bank account ready. Go on to apply.',w:'The system',c:['The task for this paper closes.']},
+
+   p0:{k:'start',t:'Applied. Number and date recorded.',w:'Field worker',c:['The follow-up task appears with the date on which to check.']},
+   p1:{k:'a',t:'Check the status on the date shown',w:'Field worker',d:'Allowed: 30 working days',c:['The date is worked out from the date of applying.','As cases are completed, the system shows how many days it usually takes, and the date to check is set from that.'],m:'The worker does not have to keep a diary. Over time the team learns the usual number of days and follows up at the right time.'},
+   p2:{k:'q',t:'More papers asked for?',w:'Field worker'},
+   p2y:{k:'a',t:'Collect and submit them',w:'Field worker',c:['What was asked for is recorded, so that it is added to the flow for the next case.']},
+   p3:{k:'q',t:'Sanctioned?',w:'Field worker'},
+   p3n:{k:'stop',t:'Refused. Record the reason. Close.',w:'Field worker proposes; supervisor confirms',d:'Supervisor confirms in 7 days',c:['The reason as given by the office is written.','If it can be set right, the case goes back to that paper.','If not, it is closed with the reason.'],m:'The reasons are counted. They show where the scheme itself is the difficulty.'},
+   p4:{k:'a',t:'Print the order and hand it over',w:'Field worker',d:'Task due in 7 days',c:['Order number and date recorded.','The elder is told when and where the money will come.']},
+   p5:{k:'q',t:'First payment seen?',w:'Field worker',d:'Task due in 45 days',c:['Passbook entry or message.']},
+   p5n:{k:'a',t:'Check again next month',w:'Field worker',c:['A sanction order does not mean the money has arrived.','If no payment after two checks: goes to the supervisor.']},
+   p9:{k:'end',t:'Pension received. Work on this scheme closed.',w:'Field worker confirms',c:['Date of the first payment recorded.']}
+  };
+  var FL={
+   main:{name:'Whole scheme',rows:[['a',''],['b','No','b1','Yes'],['c','No','c1','Yes'],['d','Yes','d1','No','ret'],['e','Yes','e1','No','ret'],['f','Yes','f1','No','ret'],['g',''],['h',''],['i',''],['z']]},
+   ration:{name:'Ration card',rows:[['r0',''],['r1','Yes','r1n','No'],['r2','Yes','r2n','No','ret'],['r3','Yes','r3n','No','ret'],['r9']]},
+   aadhaar:{name:'Aadhaar',rows:[['h0',''],['h1','Yes','h1n','No','ret'],['h2','Yes','h2n','No','ret'],['h3','Yes','h3n','No','ret'],['h4','Yes','h4n','No','ret'],['h9']]},
+   bank:{name:'Bank account',rows:[['k0',''],['k1','Yes','k2','No'],['k3','Yes','k3n','No','ret'],['k9']],extra:{k2:[['k2y','Yes'],['k2n','No']]}},
+   after:{name:'After applying',rows:[['p0',''],['p1',''],['p2','No','p2y','Yes','ret'],['p3','Yes','p3n','No'],['p4',''],['p5','Yes','p5n','No','ret'],['p9']]}
+  };
+  var flow='main', cur='a', mode='chart';
+  try{ if(window.innerWidth<0) mode='list' }catch(e){}
+  function box(id,cls){ var n=N[id]; return '<button type="button" class="fb '+n.k+(cls?' '+cls:'')+'" data-id="'+id+'"'+(id===cur?' aria-current="step"':'')+'><span>'+esc(n.t)+'</span>'+(n.n&&/^[0-9]/.test(n.n)?'<em>'+esc(n.n.split(/[ ;]/)[0])+'</em>':'')+'</button>' }
+  function drawChart(){
+    var f=FL[flow], h='';
+    f.rows.forEach(function(r,i){
+      var ex=f.extra&&r[2]&&f.extra[r[2]];
+      h+='<div class="fr"><div class="fm">'+box(r[0])+'</div>'+
+         (r[2]?'<div class="fh"><i>'+esc(r[3])+'</i></div><div class="fs">'+box(r[2])+(ex?'<div class="fx">'+ex.map(function(x){return '<div><i>'+esc(x[1])+'</i>'+box(x[0])+'</div>'}).join('')+'</div>':'')+'</div>':'')+'</div>';
+      if(i<f.rows.length-1) h+='<div class="fc'+((r[4]==='ret'||ex)?' ret':'')+'"><div class="fv"><i>'+esc(r[1]||'')+'</i></div>'+((r[4]==='ret'||ex)?'<div class="fe"><i>then</i></div>':'')+'</div>';
     });
-    $('fl').innerHTML=h;
-    var f=node(cur);
-    var d='<h3>'+esc(f.t)+'</h3><div class="meta"><span>At this step: '+esc(f.n)+'</span><span>Who: '+esc(f.who)+'</span>'+(f.days?'<span>'+esc(f.days)+'</span>':'')+'</div>'+
-      '<div><span class="lab">What is checked or done</span><ul>'+f.c.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'+
-      '<div><span class="lab">What it means</span><p>'+esc(f.m)+'</p></div>'+
-      '<div class="go">'+f.go.map(function(g){return '<button type="button" class="b '+g[2]+'" data-to="'+g[1]+'">'+esc(g[0])+'</button>'}).join('')+'</div>';
-    $('fdet').innerHTML=d;
+    $('fl').className='chart'; $('fl').innerHTML=h;
   }
-  function goTo(id,scroll){ seen[cur]=1; cur=id; drawFlow(); if(scroll){ var el=$('fl').querySelector('[aria-current]'); if(el&&el.scrollIntoView&&window.innerWidth>=860) el.scrollIntoView({block:'nearest'}); else if(window.innerWidth<860) $('fdet').scrollIntoView({block:'start',behavior:'smooth'}) } }
-  $('fl').addEventListener('click',function(e){var b=e.target.closest('.fn'); if(b) goTo(b.getAttribute('data-id'),true)});
-  $('fdet').addEventListener('click',function(e){var b=e.target.closest('[data-to]'); if(b) goTo(b.getAttribute('data-to'),true)});
+  function drawList(){
+    var f=FL[flow], h='<ol class="steps">';
+    f.rows.forEach(function(r,i){
+      var n=N[r[0]], nx=f.rows[i+1], ex=f.extra&&r[2]&&f.extra[r[2]];
+      h+='<li><button type="button" class="lk" data-id="'+r[0]+'"'+(r[0]===cur?' aria-current="step"':'')+'>'+esc(n.t)+'</button>';
+      if(r[2]){
+        h+='<ul><li><b>If '+esc(r[1].toLowerCase())+':</b> go to step '+(i+2)+'.</li><li><b>If '+esc(r[3].toLowerCase())+':</b> <button type="button" class="lk" data-id="'+r[2]+'"'+(r[2]===cur?' aria-current="step"':'')+'>'+esc(N[r[2]].t)+'</button>'+
+           (ex?'<ul>'+ex.map(function(x){return '<li><b>If '+x[1].toLowerCase()+':</b> <button type="button" class="lk" data-id="'+x[0]+'">'+esc(N[x[0]].t)+'</button></li>'}).join('')+'</ul>':'')+
+           ((r[4]==='ret'||ex)?' Then go to step '+(i+2)+'.':' The flow ends here for this case.')+'</li></ul>';
+      }
+      h+='</li>';
+    });
+    $('fl').className='list'; $('fl').innerHTML=h+'</ol>';
+  }
+  function drawDet(){
+    var n=N[cur];
+    $('fdet').innerHTML='<h3>'+esc(n.t)+'</h3><div class="meta">'+(n.n?'<span>At this step: '+esc(n.n)+'</span>':'')+(n.w?'<span>Who: '+esc(n.w)+'</span>':'')+(n.d?'<span>'+esc(n.d)+'</span>':'')+'</div>'+
+      (n.c&&n.c.length?'<div><span class="lab">What is checked or done</span><ul>'+n.c.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'')+
+      (n.m?'<div><span class="lab">What it means</span><p>'+esc(n.m)+'</p></div>':'')+
+      (n.sub&&n.sub!==flow?'<div class="go"><button type="button" class="b pri" data-flow="'+n.sub+'">Open the flow chart: '+esc(FL[n.sub].name)+'</button></div>':'')+
+      (flow!=='main'?'<div class="go"><button type="button" class="b" data-flow="main">Back to the whole scheme</button></div>':'');
+  }
+  function drawFlow(){
+    $('fpick').innerHTML=Object.keys(FL).map(function(k){return '<button type="button" data-flow="'+k+'" aria-pressed="'+(k===flow)+'">'+esc(FL[k].name)+'</button>'}).join('');
+    $('fmode').innerHTML=[['chart','Flow chart'],['list','Step list']].map(function(m){return '<button type="button" data-mode="'+m[0]+'" aria-pressed="'+(m[0]===mode)+'">'+m[1]+'</button>'}).join('');
+    $('nums').hidden=$('numnote').hidden=(flow!=='main');
+    (mode==='chart'?drawChart:drawList)(); drawDet();
+  }
+  function setFlow(k){ flow=k; cur=FL[k].rows[0][0]; drawFlow(); $('fpick').scrollIntoView({block:'start'}) }
+  $('v-flow').addEventListener('click',function(e){
+    var b=e.target.closest('[data-flow]'); if(b){ setFlow(b.getAttribute('data-flow')); return }
+    b=e.target.closest('[data-mode]'); if(b){ mode=b.getAttribute('data-mode'); drawFlow(); return }
+    b=e.target.closest('[data-id]'); if(b){ cur=b.getAttribute('data-id'); drawFlow(); if(window.innerWidth<860) $('fdet').scrollIntoView({block:'nearest',behavior:'smooth'}) }
+  });
   drawFlow();
 
   /* ---------- responses ---------- */
