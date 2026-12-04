@@ -67,11 +67,11 @@
     ['Day 2 · Friday 4 December'],
     ['/workshop/session.html#d2','','09:30','Recap of Day 1 decisions'],
     ['/workshop/s7-tasklist.html','S7','09:45','Task list design'],
-    ['/workshop/session.html#s8','S8','11:15','Status changes, allowed days, dashboards and reports'],
+    ['/workshop/session.html#s8','S8','11:30','Data protection: the legal view'],
     ['/workshop/session.html#s9','S9','12:30','Offline use'],
-    ['/workshop/s10-support.html','S10–11','13:45','Changes and support: customisation control, and support and coordination'],
-    ['/workshop/session.html#s12','S12','16:00','Domain name'],
-    ['/workshop/session.html#close','','16:30','Closing']
+    ['/workshop/s10-support.html','S10–11','13:45','Changes and support: statuses and dashboards, customisation, support'],
+    ['/workshop/session.html#s12','S12','14:45','Domain name'],
+    ['/workshop/session.html#close','','15:00','Closing']
   ];
   var mcss=document.createElement('style');
   mcss.textContent='.wsmenu-b{flex:none;display:inline-flex;flex-direction:column;justify-content:center;gap:4px;width:38px;height:38px;padding:0 9px;margin-right:10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer;vertical-align:middle;opacity:.9}'+
