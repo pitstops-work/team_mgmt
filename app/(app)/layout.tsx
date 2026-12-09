@@ -13,7 +13,7 @@ import KeyboardShortcuts from "@/components/KeyboardShortcuts";
 import AgentPanel from "@/components/AgentPanel";
 import BfcacheRefresh from "@/components/BfcacheRefresh";
 import prisma from "@/lib/prisma";
-import { isAdminUser, isSuperAdmin, isBudgetAdmin } from "@/lib/roleGuard";
+import { isAdminUser, isSuperAdmin, isBudgetAdmin, isAssessmentCandidate } from "@/lib/roleGuard";
 import { buildRbacContext } from "@/lib/rbac";
 import { computeAllowedNavHrefs } from "./navGates";
 import { GrantsProvider } from "@/components/rbac/RbacProviders";
@@ -22,6 +22,20 @@ import type { UserGrant } from "@/lib/rbacClient";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user) redirect("/login");
+
+  // A hiring-assessment candidate has exactly one page and no nav to put in a
+  // sidebar — rendering AppNav for them would mean a column of links that all
+  // redirect. Bare chrome, like the budget-admin branch below.
+  // min-h-screen, NOT h-screen: the paper is long and scrolls the document, and
+  // a page under this branch has no definite height, so per
+  // [[app_layout_height_branches]] anything inside it must avoid `h-full`.
+  if (isAssessmentCandidate(session)) {
+    return (
+      <SessionProvider>
+        <main className="min-h-screen bg-stone-50">{children}</main>
+      </SessionProvider>
+    );
+  }
 
   if (isBudgetAdmin(session)) {
     return (

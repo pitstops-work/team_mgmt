@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { CalendarClock, Target, BarChart3, FileText, ClipboardCheck, Sprout, GraduationCap, UserSearch, Building2 } from "lucide-react";
+import { CalendarClock, Target, BarChart3, FileText, ClipboardCheck, ClipboardList, Sprout, GraduationCap, UserSearch, Building2 } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import SignOutButton from "@/components/SignOutButton";
 import { SurfaceProvider } from "@/components/rbac/RbacProviders";
@@ -28,6 +28,11 @@ export default async function PortalPage() {
   // gate the nav-bar entry.
   const rbacCtx = await buildRbacContext(session);
   const canRecruit = await can(rbacCtx, "recruitment", "list");
+  // Written assessment — gated on `assessment.read`, NOT on recruitment.list.
+  // The assessment-panel role deliberately holds no recruitment grant (scouting
+  // desks are other roles' candidate PII), so without its own card a panel
+  // member would have no way in but typing the URL.
+  const canAssess = await can(rbacCtx, "assessment", "read");
   // Urban Operations — the new portal (docs/urban-operations-spec.md). Pilot:
   // admins plus URBAN_PILOT_EMAILS; the same rule gates /urban itself.
   const { canEnterUrban } = await import("@/lib/urban/access");
@@ -180,6 +185,24 @@ export default async function PortalPage() {
             <div>
               <p className="text-stone-800 font-semibold text-base">Recruitment</p>
               <p className="text-stone-400 text-xs mt-0.5 leading-relaxed">Job descriptions · Locations · CV → scouting desks</p>
+            </div>
+          </Link>
+        )}
+
+        {/* Written assessment — the Product Custodian paper, its reviewer
+             console and its dashboard. Same RBAC-only rule as Recruitment
+             above: granting the resource opts in the card. */}
+        {canAssess && (
+          <Link
+            href="/recruitment/assessment/review"
+            className="group flex flex-col gap-3 p-6 bg-white hover:bg-stone-50 border border-stone-200 hover:border-stone-300 rounded-2xl shadow-sm transition-all hover:shadow-md"
+          >
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+              <ClipboardList className="w-5 h-5 text-indigo-600" />
+            </div>
+            <div>
+              <p className="text-stone-800 font-semibold text-base">Written assessment</p>
+              <p className="text-stone-400 text-xs mt-0.5 leading-relaxed">Product Custodian · Submissions · Marking · Dashboard</p>
             </div>
           </Link>
         )}

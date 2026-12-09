@@ -76,6 +76,9 @@ export const SURFACES: ReadonlyArray<SurfaceDef> = [
   // ── Recruitment ───────────────────────────────────────────────────────────
   { id: "recruitment.list", label: "Recruitment index",     description: "Scouting-desk landing: list existing docs + upload/generate form" },
   { id: "recruitment.doc",  label: "Recruitment doc viewer", description: "Single scouting-day HTML doc (iframed) + shared team scoring state" },
+  { id: "assessment.paper",     label: "Assessment paper",     description: "Product Custodian candidate paper — read the brief, answer, save, submit. The only surface a candidate reaches" },
+  { id: "assessment.review",    label: "Assessment review",    description: "One submission beside the marking scheme: per-part score, rejects, override signals" },
+  { id: "assessment.dashboard", label: "Assessment dashboard", description: "Every candidate, per-part scores, distribution against the hire bands, who is unmarked" },
 
   // ── Pitstop ──────────────────────────────────────────────────────────────
   { id: "pitstop.list",          label: "Pitstops list" },

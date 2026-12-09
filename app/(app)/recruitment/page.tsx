@@ -2,7 +2,7 @@ import { readdir, readFile } from "fs/promises";
 import path from "path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, Briefcase, KeyRound, Languages, Loader2, MapPin, UserSearch } from "lucide-react";
+import { AlertTriangle, Briefcase, KeyRound, Languages, Loader2, MapPin, UserSearch, ClipboardCheck } from "lucide-react";
 import { get, list } from "@vercel/blob";
 import { auth } from "@/lib/auth";
 import { buildRbacContext, can } from "@/lib/rbac";
@@ -52,6 +52,10 @@ export default async function RecruitmentPage() {
   const ctx = await buildRbacContext(session, { surface: "recruitment.list" });
   if (!(await can(ctx, "recruitment", "list"))) notFound();
   const canDelete = await can(ctx, "recruitment", "delete");
+  // The written assessment lives on its own grant (`assessment.read`), not on
+  // recruitment.*: it carries the marking scheme, so a recruiter who can open a
+  // scouting desk is not thereby entitled to the answer key.
+  const canAssess = await can(ctx, "assessment", "read");
 
   // 1. DB rows: the source of truth going forward. Each carries its JD chip.
   const dbRows = await prisma.recruitmentScoutingDay.findMany({
@@ -183,6 +187,17 @@ export default async function RecruitmentPage() {
         <Link href="/recruitment/locations" className="inline-flex items-center gap-1.5 text-stone-500 hover:text-sky-600">
           <MapPin className="w-4 h-4" /> Locations
         </Link>
+        {canAssess && (
+          <>
+            <span className="text-stone-300">·</span>
+            <Link
+              href="/recruitment/assessment/review"
+              className="inline-flex items-center gap-1.5 text-stone-500 hover:text-sky-600"
+            >
+              <ClipboardCheck className="w-4 h-4" /> Written assessment
+            </Link>
+          </>
+        )}
         <span className="ml-auto text-stone-300 hidden sm:inline">·</span>
         {/* Account-settings links — placed here so users who only see /recruitment
             (e.g. budget-admins granted recruitment.* access, who don't get the
