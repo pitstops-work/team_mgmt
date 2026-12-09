@@ -485,6 +485,32 @@ const ASSESSMENT_CANDIDATE_GRANTS: RoleGrant = {
   "user.change_own_password": SELF,
 };
 
+// Hiring-assessment panel member. A dedicated role exists because `User.role`
+// is a SINGLE string: there are no per-user grants, so the only alternatives
+// were to grant the marking scheme to everyone on an existing role (member and
+// budget-admin each carry ~20 people) or to make a panel member a super-admin.
+//
+// It is MEMBER_GRANTS plus the three review actions, so a panel member who was
+// a `member` keeps their ordinary work when they are moved onto it. That is the
+// only migration it is designed for: moving an `admin` or `budget-admin` here
+// would REDUCE their access, since a user holds one role and this one carries no
+// admin grants.
+//
+// No `assessment.take` — a panel member has no paper to sit, and the paper is
+// readable to them anyway at /recruitment/assessment/review?paper=1, which is
+// gated on `assessment.read`.
+//
+// No `recruitment.*` either: scouting desks hold candidate PII for other roles'
+// hiring, and a custodian-panel member has no business there. The way in is the
+// /portal card, which is gated on `assessment.read` rather than on
+// `recruitment.list` for exactly that reason.
+const ASSESSMENT_PANEL_GRANTS: RoleGrant = {
+  ...MEMBER_GRANTS,
+  "assessment.read":  ALL,
+  "assessment.list":  ALL,
+  "assessment.score": ALL,
+};
+
 export const ROLES_CONFIG: Array<{ name: string; description: string; grants: RoleGrant }> = [
   {
     name: "super-admin",
@@ -520,6 +546,12 @@ export const ROLES_CONFIG: Array<{ name: string; description: string; grants: Ro
     name: "assessment-candidate",
     description: "Hiring-assessment candidate. Sees one thing: their own paper at /recruitment/assessment.",
     grants: ASSESSMENT_CANDIDATE_GRANTS,
+  },
+  {
+    name: "assessment-panel",
+    description:
+      "Hiring-assessment panel member. A member's own access plus the written assessment: read a submission beside the marking scheme, score it, and the dashboard.",
+    grants: ASSESSMENT_PANEL_GRANTS,
   },
 ];
 

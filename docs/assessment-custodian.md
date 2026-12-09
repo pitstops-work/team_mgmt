@@ -59,7 +59,7 @@ New RBAC resource `assessment`, actions `take | list | read | score`:
 | Action | Who | What |
 |---|---|---|
 | `take` | `assessment-candidate`, super-admin | Open the paper, save a draft, submit. Scoped `own`. |
-| `read` | super-admin; grant per panel member from `/settings/roles` | One submission beside the marking scheme. |
+| `read` | `assessment-panel`, super-admin | One submission beside the marking scheme. |
 | `score` | as above | Save a mark. |
 | `list` | as above | The dashboard. |
 
@@ -68,22 +68,32 @@ Seeded by `pnpm tsx scripts/seed-assessment-perms.ts` (targeted, not
 
 ### Giving an internal panel member access
 
-After seeding, **only `super-admin` can open the review screens.** To widen it,
-a super-admin ticks `assessment.read` / `.list` / `.score` for a role at
-`/settings/roles` → that role → the `assessment` group. Changes go live within
-60s (`ROLE_PERMS_TTL_MS`).
+Move their `User` onto the **`assessment-panel`** role at `/settings/users`. It
+is `MEMBER_GRANTS` plus `assessment.read / .list / .score` — 144 grants against
+a member's 141 — so a panel member who was a `member` keeps their ordinary work.
+Their way in is the **Written assessment** card on `/portal`, gated on
+`assessment.read`. Changes go live within 60s (`ROLE_PERMS_TTL_MS`).
 
-Two constraints to plan around:
+The role exists rather than a few ticks on an existing one because of two
+constraints worth knowing before you reorganise anything:
 
 - **`User.role` is a single string.** There is no per-user grant, so granting
-  the resource to a role grants it to everyone on that role. Check the headcount
-  first — `budget-admin` is the role that holds `recruitment.*`, and it has ~20
-  users, which is too many people to hand an answer key.
+  the resource to a role grants it to everyone on that role — `member` and
+  `budget-admin` each carry ~20 people, which is too many to hand an answer key.
+  The same fact is the role's one sharp edge: **only move a `member` onto it.**
+  An `admin` or `budget-admin` moved here would *lose* access, because it
+  carries no admin or budget grants.
 - **`/settings/roles` cannot create a role** (there is no POST on
-  `/api/admin/rbac/roles`). A dedicated panel role has to be added to
-  `ROLES_CONFIG` in `lib/rbacSeed.ts` and seeded — and because a user holds one
-  role, whoever moves onto it loses whatever their old role gave them, so such a
-  role has to carry everything that person needs, not just the assessment.
+  `/api/admin/rbac/roles`), which is why the role lives in `ROLES_CONFIG` in
+  `lib/rbacSeed.ts` and is seeded by script.
+
+`assessment-panel` deliberately holds no `recruitment.*`: scouting desks are
+other roles' candidate PII, and a custodian-panel member has no business there.
+That is also why the portal card is gated on `assessment.read` and not on
+`recruitment.list`.
+
+A super-admin can still widen it by hand at `/settings/roles` → the role → the
+`assessment` group, if some other role should carry it.
 
 A candidate is an ordinary `User` row on the `assessment-candidate` role; there
 is no second identity system. Two layers confine them, and **both** are needed:
