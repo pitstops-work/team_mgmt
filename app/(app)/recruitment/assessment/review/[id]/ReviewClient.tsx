@@ -5,17 +5,13 @@ import { Loader2, Save } from "lucide-react";
 import { SurfaceProvider } from "@/components/rbac/RbacProviders";
 import { fetchJson, describeFetchError } from "@/lib/fetchJson";
 import {
-  PARTS,
-  PART3_FIELDS,
-  PART5_FIELDS,
-  P1_FINDING_COUNT,
-  TICKETS,
-  TICKET_FIELDS,
-  TOTAL_MAX,
   p1Fields,
   ticketFieldKey,
+  totalMaxOf,
+  type Marking,
+  type Paper,
   type PartId,
-} from "@/lib/assessment/custodianPaper";
+} from "@/lib/assessment/paperTypes";
 import { bandOf, clampPartScore, totalOf, type ScoreShape } from "@/lib/assessment/submissions";
 import { BAND_TONE } from "../../bandTone";
 
@@ -29,6 +25,11 @@ import { BAND_TONE } from "../../bandTone";
  * page). It only ever renders for a user holding `assessment.read`; `scheme` is
  * null when none is loaded, and the console still works so a panel member is
  * never blocked from recording a mark.
+ *
+ * `paper` supplies the questions and field labels, `marking` the weights and
+ * the bands — both loaded server-side, so a reweighted or reworded paper
+ * changes this screen without a deploy. Unlike the candidate's view, this one
+ * is given `marking`: a reviewer is meant to see the weights.
  */
 
 export type KeyFragment = { label: string; text: string };
@@ -80,6 +81,8 @@ function InlineMd({ children }: { children: string }) {
 }
 
 export default function ReviewClient({
+  paper,
+  marking,
   submissionId,
   candidate,
   email,
@@ -92,6 +95,8 @@ export default function ReviewClient({
   scheme,
   canScore,
 }: {
+  paper: Paper;
+  marking: Marking;
   submissionId: string;
   candidate: string;
   email: string;
@@ -110,14 +115,15 @@ export default function ReviewClient({
   const [error, setError] = useState<string | null>(null);
 
   const total = totalOf(score);
-  const band = bandOf(score);
+  const band = bandOf(score, marking.hireBands);
+  const totalMax = totalMaxOf(marking);
   const byId = useMemo(
     () => new Map((scheme?.parts ?? []).map((p) => [p.id, p])),
     [scheme],
   );
 
   function setPart(id: PartId, raw: string) {
-    setScore((s) => ({ ...s, [id]: clampPartScore(id, raw) }));
+    setScore((s) => ({ ...s, [id]: clampPartScore(marking, id, raw) }));
   }
   function setNote(id: PartId, v: string) {
     setScore((s) => ({ ...s, notes: { ...s.notes, [id]: v } }));
@@ -172,7 +178,7 @@ export default function ReviewClient({
             <div className="text-right">
               <p className="text-[11px] uppercase tracking-wide text-stone-400">Total</p>
               <p className="tabular-nums text-xl font-semibold text-stone-900">
-                {total === null ? "—" : total} <span className="text-[13px] font-normal text-stone-400">/ {TOTAL_MAX}</span>
+                {total === null ? "—" : total} <span className="text-[13px] font-normal text-stone-400">/ {totalMax}</span>
               </p>
             </div>
             <span className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${BAND_TONE[band.tone]}`}>
@@ -248,7 +254,7 @@ export default function ReviewClient({
           </>
         )}
 
-        {PARTS.map((p) => {
+        {marking.parts.map((p) => {
           const k = byId.get(p.id);
           return (
             <section key={p.id} className="mt-6 rounded-lg border border-stone-200 bg-white">
@@ -262,7 +268,7 @@ export default function ReviewClient({
               <div className="px-4 py-4">
                 {p.id === "p2" ? (
                   <div className="space-y-5">
-                    {TICKETS.map((t) => {
+                    {paper.tickets.map((t) => {
                       const kt = k?.tickets?.find((x) => x.id === t.id);
                       return (
                         <div key={t.id}>
@@ -270,7 +276,7 @@ export default function ReviewClient({
                             {t.id} — {kt?.title || t.subject}
                           </p>
                           <Split
-                            answer={TICKET_FIELDS.map((f) => ({
+                            answer={paper.ticketFields.map((f) => ({
                               label: f.label,
                               value: answers[ticketFieldKey(t.id, f.k)],
                             }))}
@@ -281,7 +287,7 @@ export default function ReviewClient({
                     })}
                   </div>
                 ) : (
-                  <Split answer={answerRows(p.id, answers)} frags={k?.frags ?? []} />
+                  <Split answer={answerRows(paper, p.id, answers)} frags={k?.frags ?? []} />
                 )}
 
                 {k && k.bands.length > 0 && (
@@ -344,7 +350,7 @@ export default function ReviewClient({
               Save score
             </button>
             <span className="text-[12px] text-stone-500">
-              Total {total === null ? "—" : total} / {TOTAL_MAX} · {band.label}
+              Total {total === null ? "—" : total} / {totalMax} · {band.label}
             </span>
           </div>
         )}
@@ -354,11 +360,11 @@ export default function ReviewClient({
 }
 
 /** The candidate's answers for a non-Part-2 part, in paper order. */
-function answerRows(id: PartId, a: Record<string, string>): { label: string; value?: string }[] {
+function answerRows(paper: Paper, id: PartId, a: Record<string, string>): { label: string; value?: string }[] {
   if (id === "p1") {
     const rows: { label: string; value?: string }[] = [];
-    for (let i = 1; i <= P1_FINDING_COUNT; i++) {
-      const fs = p1Fields(i);
+    for (let i = 1; i <= paper.p1FindingCount; i++) {
+      const fs = p1Fields(paper, i);
       if (!fs.some((f) => (a[f.k] ?? "").trim())) continue;
       rows.push({ label: `Finding ${i} · what is unsettled`, value: a[fs[0].k] });
       rows.push({ label: "· who would answer it", value: a[fs[1].k] });
@@ -366,8 +372,8 @@ function answerRows(id: PartId, a: Record<string, string>): { label: string; val
     }
     return rows.length ? rows : [{ label: "Findings", value: "" }];
   }
-  if (id === "p3") return PART3_FIELDS.map((f) => ({ label: f.label, value: a[f.k] }));
-  if (id === "p5") return PART5_FIELDS.map((f) => ({ label: f.label, value: a[f.k] }));
+  if (id === "p3") return paper.part3Fields.map((f) => ({ label: f.label, value: a[f.k] }));
+  if (id === "p5") return paper.part5Fields.map((f) => ({ label: f.label, value: a[f.k] }));
   return [
     {
       label: "Transcript and ten-line test note",

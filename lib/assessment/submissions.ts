@@ -6,36 +6,29 @@
  * from a prisma-importing module into a `"use client"` file passes `tsc` and
  * then fails `next build` on `Can't resolve 'dns'`.
  *
- * No marking-scheme content here either: band LABELS and thresholds are
- * candidate-blind (they are printed in the paper's own weighting table), while
- * the band BODIES — what a strong answer contains — live only in the scheme.
+ * Nothing here is content: no paper, no weights, no bands, no scheme. The
+ * functions that need any of those take them as an argument, and a caller can
+ * only get them by loading the paper or the scheme server-side.
  */
 
-import { PARTS, TOTAL_MAX, isAllowedAnswerKey, type PartId } from "./custodianPaper";
-
-/**
- * The hire bands, mirroring `hireBands` in the marking scheme.
- *
- * They live HERE rather than in custodianPaper.ts because the candidate paper
- * imports that module and would ship the thresholds in its bundle. Nothing
- * imports this file from the candidate page — the reviewer screens and the
- * dashboard do. Mild as "75 is a hire" is, it is the scheme's figure, and the
- * claim worth being able to make is that NOTHING scheme-derived reaches a
- * candidate.
- */
-export const HIRE_BANDS: ReadonlyArray<{ from: number; label: string }> = [
-  { from: 75, label: "Hire" },
-  { from: 60, label: "Interview further" },
-  { from: 0, label: "No" },
-];
+import { PART_IDS, isAllowedAnswerKey, type HireBand, type Marking, type PartId } from "./paperTypes";
 
 export const ASSESSMENT_KEY = "custodian";
 
-/** One string per field, unknown keys dropped, each value length-capped. */
-export function sanitiseAnswers(raw: Record<string, unknown>): Record<string, string> {
+/**
+ * One string per field, unknown keys dropped, each value length-capped.
+ *
+ * `allowed` comes from the loaded paper, so a save can only write fields the
+ * paper currently defines — and widening that set means revising the paper,
+ * not editing a route.
+ */
+export function sanitiseAnswers(
+  raw: Record<string, unknown>,
+  allowed: ReadonlySet<string>,
+): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(raw)) {
-    if (!isAllowedAnswerKey(k)) continue;
+    if (!isAllowedAnswerKey(allowed, k)) continue;
     if (typeof v !== "string") continue;
     out[k] = v.slice(0, 20_000);
   }
@@ -80,8 +73,10 @@ export function totalOf(sc: ScoreShape | null | undefined): number | null {
   if (!sc) return null;
   let total = 0;
   let any = false;
-  for (const p of PARTS) {
-    const v = sc[p.id];
+  // The five score columns, not the paper's parts: a total must come out the
+  // same whatever the current weights are.
+  for (const id of PART_IDS) {
+    const v = sc[id];
     if (typeof v === "number") {
       total += v;
       any = true;
@@ -97,24 +92,24 @@ export type Band = { label: string; tone: "hire" | "mid" | "no" | "reject" | "no
  * rejects, and the review screen says so rather than quietly adding up to a
  * hire band.
  */
-export function bandOf(sc: ScoreShape | null | undefined): Band {
+export function bandOf(sc: ScoreShape | null | undefined, bands: ReadonlyArray<HireBand>): Band {
   if (sc?.rejects?.length) return { label: "Automatic reject", tone: "reject" };
   const t = totalOf(sc);
   if (t === null) return { label: "Not scored", tone: "none" };
-  // Index, not a second copy of the thresholds: HIRE_BANDS is ordered high to
-  // low, so position 0 is the top band and the last is the bottom one.
-  const i = HIRE_BANDS.findIndex((b) => t >= b.from);
-  const hit = i >= 0 ? HIRE_BANDS[i] : HIRE_BANDS[HIRE_BANDS.length - 1];
-  const tone: Band["tone"] = i === 0 ? "hire" : i === HIRE_BANDS.length - 1 ? "no" : "mid";
+  if (!bands.length) return { label: "No bands loaded", tone: "none" };
+  // Index, not a second copy of the thresholds: the loader has already checked
+  // that the bands run from the highest threshold to the lowest, so position 0
+  // is the top band and the last is the bottom one.
+  const i = bands.findIndex((b) => t >= b.from);
+  const hit = i >= 0 ? bands[i] : bands[bands.length - 1];
+  const tone: Band["tone"] = i === 0 ? "hire" : i === bands.length - 1 ? "no" : "mid";
   return { label: hit.label, tone };
 }
 
-export function clampPartScore(id: PartId, v: unknown): number | null {
+export function clampPartScore(marking: Marking, id: PartId, v: unknown): number | null {
   if (v === null || v === undefined || v === "") return null;
   const n = typeof v === "number" ? v : parseInt(String(v), 10);
   if (!Number.isFinite(n)) return null;
-  const max = PARTS.find((p) => p.id === id)?.max ?? 0;
+  const max = marking.parts.find((p) => p.id === id)?.max ?? 0;
   return Math.max(0, Math.min(max, Math.round(n)));
 }
-
-export { TOTAL_MAX };

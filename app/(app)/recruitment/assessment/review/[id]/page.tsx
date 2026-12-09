@@ -6,7 +6,8 @@ import { buildRbacContext, can } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
 import { loadScheme } from "@/lib/assessment/scheme";
 import { readAnswers } from "@/lib/assessment/submissions";
-import { PARTS, TICKETS, type PartId } from "@/lib/assessment/custodianPaper";
+import { loadPaper } from "@/lib/assessment/paper";
+import type { PartId } from "@/lib/assessment/paperTypes";
 import type { Scheme } from "@/lib/assessment/schemeTypes";
 import ReviewClient, { type KeyFragment, type PartKey, type SchemeView } from "./ReviewClient";
 
@@ -67,19 +68,51 @@ export default async function AssessmentReviewPage({ params }: { params: Promise
   });
   if (!sub) notFound();
 
-  const loaded = await loadScheme();
+  const [loaded, loadedPaper] = await Promise.all([loadScheme(), loadPaper()]);
+
+  if (!loadedPaper.ok) {
+    // Without the paper there are no questions and no field labels, so there
+    // is nothing to put beside the answers. Marking blind would be worse than
+    // saying so.
+    return (
+      <div className="mx-auto max-w-2xl px-5 py-16">
+        <Link href="/recruitment/assessment/review" className="text-[12px] text-stone-500 hover:text-stone-800">
+          ← All submissions
+        </Link>
+        <div className="mt-4 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-[12.5px] text-amber-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <div>
+            <p className="font-medium">No paper is loaded, so this submission cannot be shown.</p>
+            <p className="mt-1">
+              The answers are stored and safe — the console needs the paper to know which question each
+              one belongs to. Build it with{" "}
+              <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11.5px]">python3 tools/build-paper.py</code>{" "}
+              and load it with{" "}
+              <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11.5px]">
+                npx tsx scripts/load-custodian-paper.ts &lt;path&gt;
+              </code>
+              .
+            </p>
+            <p className="mt-1 text-amber-800">Tried: {loadedPaper.reason}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const { paper, marking } = loadedPaper;
 
   let view: SchemeView | null = null;
   if (loaded.ok) {
     const scheme = loaded.scheme;
     const expected = new Map((scheme.parts.p2?.expected ?? []).map((e) => [e.id, e]));
-    const parts: PartKey[] = PARTS.map((p) => ({
+    const parts: PartKey[] = marking.parts.map((p) => ({
       id: p.id,
       frags: partFragments(p.id, scheme),
       bands: scheme.parts[p.id]?.bands ?? [],
       tickets:
         p.id === "p2"
-          ? TICKETS.map((t) => {
+          ? paper.tickets.map((t) => {
               const kt = scheme.tickets[t.id];
               const exp = expected.get(t.id);
               const frags: KeyFragment[] = [];
@@ -135,6 +168,8 @@ export default async function AssessmentReviewPage({ params }: { params: Promise
         )}
 
         <ReviewClient
+          paper={paper}
+          marking={marking}
           submissionId={sub.id}
           candidate={sub.candidate.name ?? sub.candidate.email}
           email={sub.candidate.email}

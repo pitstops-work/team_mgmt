@@ -8,27 +8,13 @@ import { SurfaceProvider } from "@/components/rbac/RbacProviders";
 import { fetchJson, describeFetchError } from "@/lib/fetchJson";
 import PaperMarkdown from "./PaperMarkdown";
 import {
-  ALL_FIELD_KEYS,
-  BRIEFING_MD,
-  CLOSING_MD,
   OPENED_KEY,
-  P1_FINDING_COUNT,
-  PART1_INTRO_MD,
-  PART2_INTRO_MD,
-  PART3_FIELDS,
-  PART3_INTRO_MD,
-  PART4_MD,
-  PART5_A_MD,
-  PART5_B_MD,
-  PART5_C_MD,
-  PART5_FIELDS,
-  PART5_INTRO_MD,
-  TICKETS,
-  TICKET_FIELDS,
+  allFieldKeys,
   p1Fields,
   ticketFieldKey,
+  type Paper,
   type PaperField,
-} from "@/lib/assessment/custodianPaper";
+} from "@/lib/assessment/paperTypes";
 
 /**
  * The candidate paper, and the only page an `assessment-candidate` can reach.
@@ -39,6 +25,11 @@ import {
  * than ship the answer key in a chunk. That is the whole reason the assessment
  * moved out of the artifact.
  *
+ * The paper itself arrives as a prop. It is loaded server-side from a database
+ * row (see lib/assessment/paper.ts) rather than imported, so a revision needs
+ * no deploy — and the prop's type is `Paper`, which by construction carries no
+ * weights and no hire bands, only what a candidate may read.
+ *
  * Answers are held in component state, autosaved as a draft after 900ms of
  * quiet, and submitted explicitly. The server resolves the submission from the
  * session: there is no submission id on the wire, so a candidate cannot write
@@ -48,12 +39,14 @@ import {
 type Answers = Record<string, string>;
 
 export default function PaperClient({
+  paper,
   initialAnswers,
   initialStatus,
   initialSubmittedAt,
   candidateName,
   readOnly = false,
 }: {
+  paper: Paper;
   initialAnswers: Answers;
   initialStatus: string;
   initialSubmittedAt: string | null;
@@ -117,11 +110,12 @@ export default function PaperClient({
     requestAnimationFrame(() => document.getElementById("part2")?.scrollIntoView({ behavior: "smooth" }));
   }
 
+  const fieldKeys = useMemo(() => allFieldKeys(paper), [paper]);
   const filled = useMemo(
-    () => ALL_FIELD_KEYS.filter((k) => (answers[k] ?? "").trim().length > 0).length,
-    [answers],
+    () => fieldKeys.filter((k) => (answers[k] ?? "").trim().length > 0).length,
+    [answers, fieldKeys],
   );
-  const pct = Math.round((filled / ALL_FIELD_KEYS.length) * 100);
+  const pct = fieldKeys.length ? Math.round((filled / fieldKeys.length) * 100) : 0;
 
   async function submit() {
     if (readOnly) return;
@@ -162,7 +156,7 @@ export default function PaperClient({
                 <div className="h-full rounded-full bg-stone-700 transition-all" style={{ width: `${pct}%` }} />
               </div>
               <span className="tabular-nums text-[11px] text-stone-500">
-                {filled}/{ALL_FIELD_KEYS.length}
+                {filled}/{fieldKeys.length}
               </span>
             </div>
             {!readOnly && (
@@ -217,10 +211,9 @@ export default function PaperClient({
             </h1>
             <p className="mt-1 text-sm text-stone-500">Dignified Life Urban Programme</p>
             <dl className="mt-4 grid gap-x-6 gap-y-1 text-[13px] text-stone-600 sm:grid-cols-2">
-              <Row k="Post" v="Product Custodian (central MIS function)" />
-              <Row k="Written components" v="Parts 1, 2, 3 and 5 — approximately three hours" />
-              <Row k="Practical component" v="Part 4 — approximately 90 minutes, with the panel" />
-              <Row k="Submission" v="Parts 1, 2, 3 and 5, within 48 hours of receipt" />
+              {paper.facts.map((f) => (
+                <Row key={f.k} k={f.k} v={f.v} />
+              ))}
             </dl>
             {candidateName && (
               <p className="mt-4 text-[12px] text-stone-500">
@@ -240,18 +233,18 @@ export default function PaperClient({
             )}
           </header>
 
-          <PaperMarkdown>{BRIEFING_MD}</PaperMarkdown>
+          <PaperMarkdown>{paper.sections.briefing}</PaperMarkdown>
 
           {/* ── Part 1 ─────────────────────────────────────────────────── */}
           <PartShell>
-            <PaperMarkdown>{PART1_INTRO_MD}</PaperMarkdown>
+            <PaperMarkdown>{paper.sections.p1Intro}</PaperMarkdown>
             <div className="mt-4 space-y-4">
-              {Array.from({ length: P1_FINDING_COUNT }, (_, i) => i + 1).map((i) => (
+              {Array.from({ length: paper.p1FindingCount }, (_, i) => i + 1).map((i) => (
                 <div key={i} className="rounded-lg border border-stone-200 bg-white p-4">
                   <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-stone-400">
                     Finding {i}
                   </p>
-                  <div className="space-y-3">{p1Fields(i).map(field)}</div>
+                  <div className="space-y-3">{p1Fields(paper, i).map(field)}</div>
                 </div>
               ))}
             </div>
@@ -279,9 +272,9 @@ export default function PaperClient({
               {/* ── Part 2 ───────────────────────────────────────────── */}
               <div id="part2">
                 <PartShell>
-                  <PaperMarkdown>{PART2_INTRO_MD}</PaperMarkdown>
+                  <PaperMarkdown>{paper.sections.p2Intro}</PaperMarkdown>
                   <div className="mt-4 space-y-5">
-                    {TICKETS.map((t) => (
+                    {paper.tickets.map((t) => (
                       <div key={t.id} className="rounded-lg border border-stone-200 bg-white">
                         <div className="flex flex-wrap items-center gap-2 border-b border-stone-200 px-4 py-2.5">
                           <span className="font-mono text-[12px] font-semibold text-stone-800">{t.id}</span>
@@ -311,7 +304,7 @@ export default function PaperClient({
                             Response · {t.id}
                           </p>
                           <div className="space-y-3">
-                            {TICKET_FIELDS.map((f) =>
+                            {paper.ticketFields.map((f) =>
                               field({ ...f, k: ticketFieldKey(t.id, f.k) }),
                             )}
                           </div>
@@ -323,15 +316,15 @@ export default function PaperClient({
 
                 {/* ── Part 3 ─────────────────────────────────────────── */}
                 <PartShell>
-                  <PaperMarkdown>{PART3_INTRO_MD}</PaperMarkdown>
+                  <PaperMarkdown>{paper.sections.p3Intro}</PaperMarkdown>
                   <div className="mt-4 space-y-3 rounded-lg border border-stone-200 bg-white p-4">
-                    {PART3_FIELDS.map(field)}
+                    {paper.part3Fields.map(field)}
                   </div>
                 </PartShell>
 
                 {/* ── Part 4 — no candidate fields: live with the panel ── */}
                 <PartShell>
-                  <PaperMarkdown>{PART4_MD}</PaperMarkdown>
+                  <PaperMarkdown>{paper.sections.p4}</PaperMarkdown>
                   <p className="mt-2 rounded-lg border border-stone-200 bg-white p-4 text-[13px] text-stone-500">
                     Nothing is typed in here. Part 4 is conducted live with the assessment panel; the transcript and
                     the ten-line test note are handed over during that session.
@@ -340,23 +333,23 @@ export default function PaperClient({
 
                 {/* ── Part 5 ─────────────────────────────────────────── */}
                 <PartShell>
-                  <PaperMarkdown>{PART5_INTRO_MD}</PaperMarkdown>
-                  <PaperMarkdown>{PART5_A_MD}</PaperMarkdown>
+                  <PaperMarkdown>{paper.sections.p5Intro}</PaperMarkdown>
+                  <PaperMarkdown>{paper.sections.p5a}</PaperMarkdown>
                   <div className="mb-6 rounded-lg border border-stone-200 bg-white p-4">
-                    {field(PART5_FIELDS[0])}
+                    {field(paper.part5Fields[0])}
                   </div>
-                  <PaperMarkdown>{PART5_B_MD}</PaperMarkdown>
+                  <PaperMarkdown>{paper.sections.p5b}</PaperMarkdown>
                   <div className="mb-6 rounded-lg border border-stone-200 bg-white p-4">
-                    {field(PART5_FIELDS[1])}
+                    {field(paper.part5Fields[1])}
                   </div>
-                  <PaperMarkdown>{PART5_C_MD}</PaperMarkdown>
+                  <PaperMarkdown>{paper.sections.p5c}</PaperMarkdown>
                   <div className="mb-6 rounded-lg border border-stone-200 bg-white p-4">
-                    {field(PART5_FIELDS[2])}
+                    {field(paper.part5Fields[2])}
                   </div>
                 </PartShell>
 
                 <div className="mt-8 border-t border-stone-200 pt-6">
-                  <PaperMarkdown>{CLOSING_MD}</PaperMarkdown>
+                  <PaperMarkdown>{paper.sections.closing}</PaperMarkdown>
                 </div>
 
                 {!readOnly && (

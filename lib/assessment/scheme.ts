@@ -13,7 +13,7 @@
  *     assessment repo and arrives here out of band.
  *   - Nothing in this module is called from the candidate page. The reviewer
  *     pages call `loadScheme()`; the candidate page imports
- *     `lib/assessment/custodianPaper` only.
+ *     `lib/assessment/paperTypes` and the loaded paper only.
  *
  * Load order, first hit wins:
  *
