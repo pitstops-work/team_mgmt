@@ -11,7 +11,7 @@
  * replacements) — never with dangerouslySetInnerHTML on raw scheme text.
  */
 
-import type { PartId } from "./custodianPaper";
+import type { PartId } from "./paperTypes";
 
 export type SchemeBand = {
   label: string;

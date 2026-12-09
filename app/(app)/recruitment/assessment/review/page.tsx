@@ -7,7 +7,8 @@ import prisma from "@/lib/prisma";
 import { loadScheme } from "@/lib/assessment/scheme";
 import { ASSESSMENT_KEY, bandOf, readAnswers, totalOf, type ScoreShape } from "@/lib/assessment/submissions";
 import { BAND_TONE } from "../bandTone";
-import { OPENED_KEY } from "@/lib/assessment/custodianPaper";
+import { loadPaper } from "@/lib/assessment/paper";
+import { OPENED_KEY } from "@/lib/assessment/paperTypes";
 import PaperClient from "../PaperClient";
 
 /**
@@ -20,6 +21,11 @@ import PaperClient from "../PaperClient";
  * The scheme is loaded here only to report whether it loaded at all. Its
  * CONTENT is not rendered on this page and not passed to any client component
  * from here — the one place that happens is the single-submission screen.
+ *
+ * The paper is loaded for its marking block (the weights and the bands) and,
+ * under `?paper=1`, to render. Both loads are reported in the status line
+ * beneath the heading: which source, which revision, and whether the bands in
+ * the paper and the bands in the scheme still agree.
  */
 
 export const dynamic = "force-dynamic";
@@ -33,8 +39,26 @@ export default async function AssessmentReviewListPage({
   const ctx = await buildRbacContext(session, { surface: "assessment.review" });
   if (!(await can(ctx, "assessment", "read"))) notFound();
 
-  const { paper } = await searchParams;
-  if (paper) {
+  const { paper: wantsPaper } = await searchParams;
+  const loadedPaper = await loadPaper();
+
+  if (wantsPaper) {
+    if (!loadedPaper.ok) {
+      return (
+        <div className="mx-auto max-w-2xl px-5 py-16">
+          <p className="text-[13px] text-stone-600">
+            No paper is loaded, so there is nothing to show. Build it with{" "}
+            <code className="rounded bg-stone-100 px-1 py-0.5 font-mono text-[12px]">python3 tools/build-paper.py</code>{" "}
+            in the private assessment repo and load it with{" "}
+            <code className="rounded bg-stone-100 px-1 py-0.5 font-mono text-[12px]">
+              npx tsx scripts/load-custodian-paper.ts &lt;path&gt;
+            </code>
+            .
+          </p>
+          <p className="mt-2 text-[12px] text-stone-400">Tried: {loadedPaper.reason}</p>
+        </div>
+      );
+    }
     return (
       <div>
         <div className="border-b border-stone-200 bg-white px-4 py-2">
@@ -47,6 +71,7 @@ export default async function AssessmentReviewListPage({
           </Link>
         </div>
         <PaperClient
+          paper={loadedPaper.paper}
           initialAnswers={{ [OPENED_KEY]: "1" }}
           initialStatus="draft"
           initialSubmittedAt={null}
@@ -69,6 +94,18 @@ export default async function AssessmentReviewListPage({
     loadScheme(),
   ]);
 
+  const bands = loadedPaper.ok ? loadedPaper.marking.hireBands : [];
+
+  // The scheme carries its own copy of the thresholds. Say so when the two
+  // have drifted rather than silently preferring the paper's.
+  const schemeBands = scheme.ok ? scheme.scheme.hireBands : null;
+  const asText = (b: ReadonlyArray<{ from: number }> | null | undefined) =>
+    (b ?? []).map((x) => x.from).join("/");
+  const bandDrift =
+    loadedPaper.ok && schemeBands && asText(bands) !== asText(schemeBands)
+      ? { paper: asText(bands), scheme: asText(schemeBands) }
+      : null;
+
   const rows = subs.map((s) => {
     const sc: ScoreShape | null = s.score
       ? {
@@ -83,7 +120,7 @@ export default async function AssessmentReviewListPage({
         }
       : null;
     const answered = Object.values(readAnswers(s.answersJson)).filter((v) => v.trim()).length;
-    return { s, sc, total: totalOf(sc), band: bandOf(sc), answered };
+    return { s, sc, total: totalOf(sc), band: bandOf(sc, bands), answered };
   });
 
   const unmarked = rows.filter((r) => r.total === null && !r.sc?.rejects.length).length;
@@ -129,6 +166,17 @@ export default async function AssessmentReviewListPage({
             Marking scheme loaded from {scheme.source === "db" ? "the database" : scheme.source === "env" ? "the environment" : "a local file"} · revised{" "}
             {scheme.revised}
             {scheme.sourceSha ? ` · ${scheme.sourceSha}` : ""}
+            {loadedPaper.ok ? (
+              <>
+                {" · paper from "}
+                {loadedPaper.source === "db" ? "the database" : loadedPaper.source === "env" ? "the environment" : "a local file"}
+                {", revised "}
+                {loadedPaper.revised}
+                {loadedPaper.sourceSha ? ` · ${loadedPaper.sourceSha}` : ""}
+                {" · out of "}
+                {loadedPaper.marking.parts.reduce((t, x) => t + x.max, 0)}
+              </>
+            ) : null}
           </p>
         ) : (
           <div className="mt-4 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3">
@@ -147,6 +195,38 @@ export default async function AssessmentReviewListPage({
             </div>
           </div>
         )}
+
+        {bandDrift ? (
+          <div className="mt-3 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <div className="text-[12.5px] leading-relaxed text-amber-900">
+              <p className="font-medium">The paper and the marking scheme disagree about the hire bands.</p>
+              <p className="mt-1">
+                The band shown against a submission comes from the paper ({bandDrift.paper}); the scheme says{" "}
+                {bandDrift.scheme}. Rebuild the paper — <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11.5px]">tools/build-paper.py</code>{" "}
+                takes the bands from key.json — and load it again.
+              </p>
+            </div>
+          </div>
+        ) : null}
+
+        {!loadedPaper.ok ? (
+          <div className="mt-3 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <div className="text-[12.5px] leading-relaxed text-amber-900">
+              <p className="font-medium">No paper is loaded, so no candidate can sit the assessment.</p>
+              <p className="mt-1">
+                Build it with <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11.5px]">python3 tools/build-paper.py</code>{" "}
+                in the private assessment repo, then{" "}
+                <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11.5px]">
+                  npx tsx scripts/load-custodian-paper.ts &lt;path/to/paper.json&gt;
+                </code>
+                . Totals and bands below read as unscored until it is there.
+              </p>
+              <p className="mt-1 text-amber-800">Tried: {loadedPaper.reason}</p>
+            </div>
+          </div>
+        ) : null}
 
         {rows.length === 0 ? (
           <div className="mt-6 rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-[13px] text-stone-500">
