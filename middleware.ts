@@ -175,6 +175,14 @@ export default async function middleware(req: NextRequest) {
       "/api/budget", "/api/admin/budget",
       "/settings", "/api/account",
       "/recruitment", "/api/recruitment",
+      // The assessment pages sit under /recruitment and so already pass, but
+      // their APIs do not — they are /api/assessment/*. Without this entry a
+      // budget-admin granted assessment.score would see the review screen fine
+      // and have every save redirected to /portal, which arrives at the client
+      // as a dead button: the exact asymmetry in [[middleware_rbac_layering]].
+      // This only lets the request through; the routes still gate on
+      // assessment.*, which no budget-admin holds by default.
+      "/api/assessment",
     ];
     if (!BUDGET_PREFIXES.some((p) => pathname.startsWith(p))) {
       return NextResponse.redirect(new URL("/portal", req.url));

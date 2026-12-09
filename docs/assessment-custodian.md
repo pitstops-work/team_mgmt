@@ -66,6 +66,25 @@ New RBAC resource `assessment`, actions `take | list | read | score`:
 Seeded by `pnpm tsx scripts/seed-assessment-perms.ts` (targeted, not
 `seed-role.ts` — that one deletes and recreates a role's grants).
 
+### Giving an internal panel member access
+
+After seeding, **only `super-admin` can open the review screens.** To widen it,
+a super-admin ticks `assessment.read` / `.list` / `.score` for a role at
+`/settings/roles` → that role → the `assessment` group. Changes go live within
+60s (`ROLE_PERMS_TTL_MS`).
+
+Two constraints to plan around:
+
+- **`User.role` is a single string.** There is no per-user grant, so granting
+  the resource to a role grants it to everyone on that role. Check the headcount
+  first — `budget-admin` is the role that holds `recruitment.*`, and it has ~20
+  users, which is too many people to hand an answer key.
+- **`/settings/roles` cannot create a role** (there is no POST on
+  `/api/admin/rbac/roles`). A dedicated panel role has to be added to
+  `ROLES_CONFIG` in `lib/rbacSeed.ts` and seeded — and because a user holds one
+  role, whoever moves onto it loses whatever their old role gave them, so such a
+  role has to carry everything that person needs, not just the assessment.
+
 A candidate is an ordinary `User` row on the `assessment-candidate` role; there
 is no second identity system. Two layers confine them, and **both** are needed:
 
