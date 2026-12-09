@@ -106,6 +106,25 @@ function partnerAllowedPath(pathname: string): boolean {
   return false;
 }
 
+// Paths an "assessment-candidate" role may reach: their own paper, the two
+// APIs behind it, and account self-service so they can change the password they
+// were sent. Everything else → the paper.
+//
+// This is the coarse choke point only. The pages and routes behind it also gate
+// on `assessment.take`, and every write resolves the submission from the
+// session rather than from an id in the body, so a candidate cannot reach
+// another candidate's paper or the marking scheme even if this list grew a
+// hole. Per [[middleware_rbac_layering]] both layers are needed: this list runs
+// BEFORE RBAC, so without an entry here the click silently redirects; without
+// the RBAC grant it 404s.
+function assessmentCandidateAllowedPath(pathname: string): boolean {
+  if (pathname === "/recruitment/assessment") return true;
+  if (pathname === "/api/assessment/submission") return true;
+  if (pathname.startsWith("/settings/account")) return true;
+  if (pathname.startsWith("/api/account")) return true;
+  return false;
+}
+
 export default async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -159,6 +178,16 @@ export default async function middleware(req: NextRequest) {
     ];
     if (!BUDGET_PREFIXES.some((p) => pathname.startsWith(p))) {
       return NextResponse.redirect(new URL("/portal", req.url));
+    }
+  }
+
+  // assessment-candidate: their own paper and nothing else. Note the app root
+  // redirects every session to /operations, so without this a candidate would
+  // land on a page they cannot read.
+  if (role === "assessment-candidate") {
+    if (!assessmentCandidateAllowedPath(pathname)) {
+      if (isApiRoute) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.redirect(new URL("/recruitment/assessment", req.url));
     }
   }
 

@@ -18,6 +18,10 @@ model User {
   // Set when this account is the login for a grantee org (role "partner").
   granteeLogin          GrantPartnerUser?      @relation("PartnerLogin")
   budgetReportLineNotes BudgetReportLineNote[]
+  // Hiring assessment (/recruitment/assessment). A candidate is a User on the
+  // `assessment-candidate` role; a reviewer is any role granted assessment.read.
+  assessmentSubmissions AssessmentSubmission[] @relation("AssessmentCandidate")
+  assessmentScores      AssessmentScore[]      @relation("AssessmentReviewer")
   budgetLineNotes       BudgetLineNote[]
   // Owner = "primordial" super-admin. Asymmetric protection: only the owner
   // can mint new super-admins, and no other super-admin can demote, delete,
@@ -7250,4 +7254,94 @@ model WorkshopKey {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("workshop_keys")
+}
+
+// ─── Product Custodian hiring assessment ─────────────────────────────────────
+// A surface under /recruitment: candidates answer the paper, the panel marks it
+// beside the scheme, the dashboard ranks them. Ported from the standalone
+// artifact so candidates can log in instead of emailing a base64 submission.
+//
+// The MARKING SCHEME is not here and is not in this repository. It is loaded at
+// runtime by lib/assessment/scheme.ts — from AssessmentScheme below, or an env
+// var, or a file — and reaches the reviewer views only. See
+// docs/assessment-custodian.md.
+
+/// The marking scheme, seeded OUT OF BAND from key/key.json in the private
+/// assessment repo (scripts/load-custodian-scheme.ts). One row per assessment.
+/// Read only by lib/assessment/scheme.ts, which is `server-only`; no route
+/// returns it and no page passes it to a client component.
+model AssessmentScheme {
+  /// Assessment slug — "custodian". The app only knows this one so far.
+  key        String   @id
+  version    Int      @default(1)
+  /// First 12 hex of sha256 over the loaded JSON, so a reviewer can tell which
+  /// revision of key.json they are marking against (build-key.py prints the
+  /// same idea as `_sourceSha`).
+  sourceSha  String?  @map("source_sha")
+  schemeJson Json     @map("scheme_json")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("assessment_schemes")
+}
+
+/// One candidate's paper. Candidates are ordinary User rows on the
+/// `assessment-candidate` role — there is no second identity system. A row is
+/// created on first save and stays editable until `status` is "submitted";
+/// a reviewer can reopen it by setting status back to "draft".
+model AssessmentSubmission {
+  id          String  @id @default(cuid())
+  assessment  String  @default("custodian")
+  candidateId String  @map("candidate_id")
+  candidate   User    @relation("AssessmentCandidate", fields: [candidateId], references: [id], onDelete: Cascade)
+
+  /// Flat map of answer key → string, keys exactly as the paper defines them
+  /// (q1…q5c, `T-101-lane`…, n1…n9, p5a…p5c — see lib/assessment/custodianPaper.ts).
+  /// Part 4 has no candidate fields: it is conducted live with the panel.
+  answersJson Json      @default("{}") @map("answers_json")
+  /// draft | submitted
+  status      String    @default("draft")
+  submittedAt DateTime? @map("submitted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  score AssessmentScore?
+
+  /// One paper per candidate per assessment — saving is an upsert on this.
+  @@unique([assessment, candidateId])
+  @@index([assessment, status])
+  @@map("assessment_submissions")
+}
+
+/// The panel's marking of one submission. Part scores are nullable because a
+/// part can be left unmarked (Part 4 usually is until the live exercise has
+/// happened) and 0 is a real score, not "not yet looked at".
+model AssessmentScore {
+  submissionId String               @id @map("submission_id")
+  submission   AssessmentSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  p1 Int?
+  p2 Int?
+  p3 Int?
+  p4 Int?
+  p5 Int?
+
+  /// Indices into the scheme's `rejects` / `overrides` arrays. Indices, not
+  /// text, so a reworded reject in key.json does not orphan a tick — but it
+  /// does mean a REORDERED key.json would silently shift them. Re-seed by
+  /// appending, never by inserting.
+  rejects   Int[] @default([])
+  overrides Int[] @default([])
+
+  /// Per-part notes for the panel, keyed by part id ("p1".."p5"). Part 4's note
+  /// field is the only record of the live exercise.
+  notesJson Json @default("{}") @map("notes_json")
+
+  reviewerId String? @map("reviewer_id")
+  reviewer   User?   @relation("AssessmentReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("assessment_scores")
 }

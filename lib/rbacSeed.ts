@@ -154,6 +154,15 @@ export const RESOURCE_ACTIONS: Record<string, readonly string[]> = {
   // upload a CV + generate a new doc, `update` = edit a saved JD or location,
   // `delete` = remove a doc (no route yet).
   recruitment: ["list", "read", "create", "update", "delete"],
+  // Hiring assessment (/recruitment/assessment) — the Product Custodian paper.
+  // `take` is the CANDIDATE action: open the paper, save a draft, submit. It is
+  // the only grant the `assessment-candidate` role holds, and it is scoped
+  // `own` — a candidate reads and writes their own submission row and nothing
+  // else. `list` = the dashboard, `read` = open one submission beside the
+  // marking scheme, `score` = save a mark. Seeded to super-admin only (the
+  // scheme is the answer key and submissions are candidate PII); grant
+  // read/score/list to a panel member's role from /settings/roles.
+  assessment: ["take", "list", "read", "score"],
   // Field-ops unified backend (/field/backend) — configure domains, step
   // templates, forms, interventions, facilities, geography & RP assignment.
   // Super-admin/admin get it by default (below); grant to a programme lead's
@@ -183,6 +192,10 @@ const ADMIN_EXCLUDED = new Set<string>([
   // Recruitment holds candidate PII — super-admin only by default. Admins can be
   // granted individual actions from the /settings/roles UI when needed.
   "recruitment.list", "recruitment.read", "recruitment.create", "recruitment.update", "recruitment.delete",
+  // Assessment holds the marking scheme and candidate papers — super-admin only
+  // by default, granted per panel member's role from /settings/roles. Note
+  // `assessment.take` is excluded from admin too: an admin has no paper to sit.
+  "assessment.take", "assessment.list", "assessment.read", "assessment.score",
 ]);
 
 const ADMIN_GRANTS: RoleGrant = (() => {
@@ -416,7 +429,7 @@ const MEMBER_GRANTS: RoleGrant = {
 
 const VIEWER_GRANTS: RoleGrant = (() => {
   const out: RoleGrant = {};
-  const SENSITIVE = new Set(["audit_log", "review_portal", "budget", "system", "recruitment"]);
+  const SENSITIVE = new Set(["audit_log", "review_portal", "budget", "system", "recruitment", "assessment"]);
   for (const [resource, actions] of Object.entries(RESOURCE_ACTIONS)) {
     if (SENSITIVE.has(resource)) continue;
     for (const action of actions) {
@@ -456,6 +469,22 @@ const PARTNER_GRANTS: RoleGrant = {
   "notification.mark_read":   SELF,
 };
 
+// Hiring-assessment candidate login. Exists so a candidate can sit the paper
+// with a real account instead of emailing a base64 submission code — nothing
+// more. `assessment.take` at `own` scope is the whole grant: the API resolves
+// the submission from the session, never from a client-supplied id, so `own`
+// here is belt to that braces. No assessment.read / .list / .score, so the
+// reviewer pages and the scheme are unreachable, and the middleware allowlist
+// (candidateAllowedPath in middleware.ts) stops the role reaching any other URL
+// in the app. Per [[middleware_rbac_layering]] BOTH are needed: the RBAC row
+// alone leaves the click redirecting, and the allowlist alone leaves a 404.
+const ASSESSMENT_CANDIDATE_GRANTS: RoleGrant = {
+  "assessment.take": OWN,
+  "user.read":                SELF,
+  "user.update":              SELF,
+  "user.change_own_password": SELF,
+};
+
 export const ROLES_CONFIG: Array<{ name: string; description: string; grants: RoleGrant }> = [
   {
     name: "super-admin",
@@ -486,6 +515,11 @@ export const ROLES_CONFIG: Array<{ name: string; description: string; grants: Ro
     name: "partner",
     description: "External grantee login. Sees only their own budgets and the reports due.",
     grants: PARTNER_GRANTS,
+  },
+  {
+    name: "assessment-candidate",
+    description: "Hiring-assessment candidate. Sees one thing: their own paper at /recruitment/assessment.",
+    grants: ASSESSMENT_CANDIDATE_GRANTS,
   },
 ];
 
