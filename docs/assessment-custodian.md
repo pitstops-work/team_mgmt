@@ -107,6 +107,30 @@ Surfaces: `assessment.paper`, `assessment.review`, `assessment.dashboard`.
 `app/(app)/layout.tsx` renders bare chrome for the candidate role: they have no
 nav worth a sidebar.
 
+### Inviting a candidate
+
+`/settings/users` → new user → role `assessment-candidate`, and **set the
+password in that form**. Do not look for an invite or reset email: no sending
+domain is verified, so every mail 403s silently
+([[resend_email_silently_refused]]). Send the credentials out of band.
+
+They sign in at `/login`, which pushes `/portal`; the middleware bounces them to
+`/recruitment/assessment`, and so does `/` → `/operations`. There is no nav in
+their chrome, so the paper's own header carries the only two other things they
+can do: **Change password** (`/settings`, allowed as an exact path — the rest of
+the settings subtree is not, and the page hides every section they have no grant
+for) and **Sign out**.
+
+After hiring, note that `AssessmentSubmission.candidateId` is
+`onDelete: Cascade`: **deleting the User deletes their paper and its marking.**
+To retire a login while keeping the hiring record, move them to `viewer`
+instead of deleting them.
+
+The 48-hour window in the paper is **not enforced in code.** `submittedAt` is
+recorded so lateness is visible, and a candidate can keep editing and re-submit
+afterwards, which replaces what the panel sees. Say so when you send the paper,
+or ask for a lock.
+
 ## Pages
 
 | Route | Grant | Notes |

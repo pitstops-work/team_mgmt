@@ -120,7 +120,14 @@ function partnerAllowedPath(pathname: string): boolean {
 function assessmentCandidateAllowedPath(pathname: string): boolean {
   if (pathname === "/recruitment/assessment") return true;
   if (pathname === "/api/assessment/submission") return true;
-  if (pathname.startsWith("/settings/account")) return true;
+  // The password form is on /settings ITSELF in this app — there is no
+  // /settings/account page (the partner lane's allowlist entry for that path
+  // has never matched anything). Exact match, not a prefix: /settings/users and
+  // the rest of the subtree stay out of reach. A candidate signing in with a
+  // password the panel set them has to be able to change it, and they hold
+  // `user.change_own_password` for exactly that. The page itself hides every
+  // other section behind grants they do not have.
+  if (pathname === "/settings" || pathname === "/settings/") return true;
   if (pathname.startsWith("/api/account")) return true;
   return false;
 }

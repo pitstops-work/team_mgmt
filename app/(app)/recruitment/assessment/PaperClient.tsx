@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Loader2, Send, FileText } from "lucide-react";
+import Link from "next/link";
+import { Check, Loader2, Send, FileText, KeyRound } from "lucide-react";
+import { signOut } from "next-auth/react";
 import { SurfaceProvider } from "@/components/rbac/RbacProviders";
 import { fetchJson, describeFetchError } from "@/lib/fetchJson";
 import PaperMarkdown from "./PaperMarkdown";
@@ -185,6 +187,25 @@ export default function PaperClient({
               <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] text-stone-500">preview</span>
             )}
           </div>
+          {/* A candidate has no sidebar and no nav — this strip is the only way
+              out of the page. Without it they cannot change the password the
+              panel set them, and cannot sign out at all. */}
+          {!readOnly && (
+            <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 pb-2 text-[11px] text-stone-400">
+              <Link href="/settings" className="inline-flex items-center gap-1 hover:text-stone-600">
+                <KeyRound className="h-3 w-3" />
+                Change password
+              </Link>
+              <span className="text-stone-300">·</span>
+              <button
+                type="button"
+                onClick={() => signOut({ callbackUrl: "/login" })}
+                className="hover:text-stone-600"
+              >
+                Sign out
+              </button>
+            </div>
+          )}
           {error && <p className="mx-auto max-w-3xl px-5 pb-2 text-[12px] text-red-700">{error}</p>}
         </div>
 
