@@ -313,16 +313,51 @@ candidate, which is the safe direction.
 
 ### Checking the boundary again
 
-The check worth re-running after any change to this surface: sign in as a
-candidate-role user, **press Start** (the paper is not in the payload before
-that), fetch `/recruitment/assessment` plus every `/_next` asset it references,
-and grep the lot for distinctive phrases from `key.json`. The positive control
-is the same grep against the console at `/recruitment/assessment/review/<id>` as
-a panel user — which shows 77 of 108 fragments, so a zero on the candidate's
-side means the boundary holds rather than that the test is broken.
+There is a script for it, because this check has to be re-run after any change
+to the surface and a naive version of it passes when it should fail:
 
-Since December 2026 there is a second thing to grep for, and it is sharper than
-the band labels: **`marking.auto` is the literal answer key to Parts 1 and 4**.
-Grep the candidate payload for the accepted values in their distinctive
-combination — `"accept"`, and the option strings in the order the key lists them.
-A candidate who could read that would score 45 without reading a question.
+```
+npx tsx scripts/check-assessment-boundary.ts
+python3 -I scripts/check-assessment-boundary.py <the outDir it printed>
+```
+
+It signs in to **production** as a throwaway candidate and a throwaway panel
+member, walks the paper as a candidate does, dumps the HTML and every asset each
+one is served, and deletes both accounts in a `finally`. Last run, 16 December
+2026, against the live paper and key:
+
+| | scheme fragments |
+|---|---|
+| candidate, before Start | **0** of 133 |
+| candidate, during the sitting | **0** of 133 |
+| candidate, gate open (all 5 parts) | **0** of 133 |
+| candidate, after the window closed | **0** of 133 |
+| panel console | 68 of 133 ← positive control |
+| interviewer sheet | 8 of 133 |
+| submission list | 0 of 133 |
+
+Also confirmed in that run: all **20 of 20** automatically marked boxes rendered
+with nothing distinguishing the accepted option; the paper is absent from the
+payload before Start and gone again after the close; and a `PUT` 61 minutes
+after Start returned **410**, flipped the row to `submitted`, and did not write
+the late answer.
+
+Three traps the script now encodes, each of which made an earlier version of
+this check report the wrong thing:
+
+1. **An option list is not an answer.** A box must offer its accepted value, so
+   "the accepted value appears near its key" matches every dropdown ever
+   rendered — it reported four leaks that were just the Part 1 selects. What
+   matters is whether anything *distinguishes* the right option. A blank
+   placeholder carrying `selected` is the empty state, not a leak.
+2. **The gate hides three parts.** Fifteen of the twenty marked boxes are behind
+   the Part 2 gate, so a dump taken straight after Start sees five of them and
+   reports nothing found — which is the gate, not the boundary. The script opens
+   the gate first, and the analyser fails if it cannot match all twenty.
+3. **The shared bundles are not the payload.** `"auto"` appears in every
+   Tailwind/React chunk. The analyser separates the page's own HTML from the
+   assets, or it cries leak on every run and stops being read.
+
+The sharpest needle is no longer a band label: **`marking.auto` is the literal
+answer key to Parts 1 and 4**, 45 marks for reading a page source. The script
+greps for it as a pairing of key to accepted value, not as loose strings.
