@@ -309,7 +309,7 @@ export default function PaperClient({
           <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3 px-5 py-2.5">
             <FileText className="h-4 w-4 shrink-0 text-stone-400" />
             <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-stone-800">
-              Product Custodian — written assessment
+              Data Analyst — written assessment
             </p>
             {left !== null && (
               <span
@@ -378,7 +378,7 @@ export default function PaperClient({
           <header className="mb-8 border-b border-stone-200 pb-6">
             <p className="text-[11px] uppercase tracking-wide text-stone-400">Assessment exercise</p>
             <h1 className="mt-1 text-2xl font-semibold text-stone-900">
-              Product Custodian, Central Management Information System
+              Data Analyst
             </h1>
             <p className="mt-1 text-sm text-stone-500">Dignified Life Urban Programme</p>
             <dl className="mt-4 grid gap-x-6 gap-y-1 text-[13px] text-stone-600 sm:grid-cols-2">

@@ -1,5 +1,5 @@
 /**
- * Shape of the Product Custodian marking scheme.
+ * Shape of the Data Analyst marking scheme.
  *
  * TYPES ONLY — no scheme content lives here, and none ever may. The content is
  * authored once in `key/key.json` in the private assessment repo

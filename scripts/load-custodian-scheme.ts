@@ -1,5 +1,5 @@
 /**
- * Load the Product Custodian marking scheme into the DB, out of band.
+ * Load the Data Analyst marking scheme into the DB, out of band.
  *
  *   pnpm tsx scripts/load-custodian-scheme.ts ~/urban-mis-hiring/key/key.json
  *

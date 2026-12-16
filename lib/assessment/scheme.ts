@@ -1,5 +1,5 @@
 /**
- * Loads the Product Custodian marking scheme — SERVER SIDE ONLY.
+ * Loads the Data Analyst marking scheme — SERVER SIDE ONLY.
  *
  * This is the whole point of porting the assessment out of the artifact. The
  * answer key must never reach a candidate's browser: not in the HTML, not in a

@@ -154,7 +154,7 @@ export const RESOURCE_ACTIONS: Record<string, readonly string[]> = {
   // upload a CV + generate a new doc, `update` = edit a saved JD or location,
   // `delete` = remove a doc (no route yet).
   recruitment: ["list", "read", "create", "update", "delete"],
-  // Hiring assessment (/recruitment/assessment) — the Product Custodian paper.
+  // Hiring assessment (/recruitment/assessment) — the Data Analyst paper.
   // `take` is the CANDIDATE action: open the paper, save a draft, submit. It is
   // the only grant the `assessment-candidate` role holds, and it is scoped
   // `own` — a candidate reads and writes their own submission row and nothing

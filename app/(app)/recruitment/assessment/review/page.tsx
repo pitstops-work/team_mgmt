@@ -159,7 +159,7 @@ export default async function AssessmentReviewListPage({
 
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold text-stone-900">Product Custodian — submissions</h1>
+            <h1 className="text-xl font-semibold text-stone-900">Data Analyst — submissions</h1>
             <p className="mt-0.5 text-[13px] text-stone-500">
               {subs.length} {subs.length === 1 ? "candidate" : "candidates"} · {unmarked} awaiting review
             </p>

@@ -46,7 +46,7 @@ export default function StartGate({
       <div className="mx-auto max-w-xl px-5 py-16">
         <p className="text-[11px] uppercase tracking-wide text-stone-400">Assessment exercise</p>
         <h1 className="mt-1 text-2xl font-semibold text-stone-900">
-          Product Custodian, Central Management Information System
+          Data Analyst
         </h1>
         <p className="mt-1 text-sm text-stone-500">Dignified Life Urban Programme</p>
 

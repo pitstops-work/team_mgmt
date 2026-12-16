@@ -116,7 +116,7 @@ export default async function AssessmentDashboardPage() {
           All submissions
         </Link>
 
-        <h1 className="mt-3 text-xl font-semibold text-stone-900">Product Custodian — dashboard</h1>
+        <h1 className="mt-3 text-xl font-semibold text-stone-900">Data Analyst — dashboard</h1>
         <p className="mt-0.5 text-[13px] text-stone-500">
           {rows.length} {rows.length === 1 ? "candidate" : "candidates"} · {scored.length} scored ·{" "}
           {rows.length - scored.length} awaiting review

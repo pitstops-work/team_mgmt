@@ -1,4 +1,4 @@
-# Product Custodian written assessment
+# Data Analyst written assessment
 
 A surface under `/recruitment` for the central MIS post on the Dignified Life
 urban programme: candidates sit the paper, the panel marks it beside the
@@ -7,6 +7,25 @@ standalone Claude artifact, whose limitation was that a candidate outside the
 owner's organisation could not write to it — half the submissions travelled as
 a base64 code the candidate emailed and the panel pasted in. Real logins
 replace that; the code path is gone.
+
+## Names
+
+The post was **Product Custodian, Central Management Information System** until
+16 December 2026 and is now **Data Analyst**; the programme was **Dignified Life
+Urban Programme** and is now just the **Urban Programme**. Candidate-facing and
+panel-facing strings were renamed in both repositories.
+
+Internal identifiers were deliberately **not** renamed, because nothing reads
+them but the code and renaming them means reloading rows for no gain:
+
+| Stays | What it is |
+|---|---|
+| `custodian-paper`, `custodian` | the two `AssessmentScheme` row keys |
+| `ASSESSMENT_KEY = "custodian"` | the submissions' assessment column |
+| `scripts/load-custodian-*.ts` | the loaders |
+| `docs/assessment-custodian.md` | this file |
+| `assessment-candidate`, `assessment-panel` | the two role slugs |
+| `urban-mis-hiring`, `mis-custodian-assignment.md` | the private repo and its paper |
 
 ## How it runs (December 2026)
 
@@ -24,11 +43,21 @@ Five parts, 100 marks, 56 minutes of work inside a 60-minute window:
 
 | | Part | Marks | Shape |
 |---|---|---|---|
-| 1 | Programme scope | 10 | Five determinations against §2.6 |
+| 1 | Programme scope | 10 | Five decisions on §2.6, read as a rule |
 | 2 | Reading the briefing | 15 | Three findings |
 | 3 | The request queue | 40 | Five requests |
 | 4 | Reviewing work produced with AI | 20 | Five determinations on a specification, and one line |
 | 5 | One decision | 15 | Three answers |
+
+Part 1 was five lookups against §2.6 until 16 December 2026, when it was
+rebuilt: six of its ten marks went to anyone who had simply read the
+pre-reading. Now one item is a straightforward application of the rule, kept as
+the control against a candidate who answers "cannot be determined" to
+everything, and the rest turn on where §2.6 is **silent** (a blank consent
+field) or **disagrees with itself** (its four conditions say a household is in
+scope; its list of exclusions names a fifth test that is not among them).
+Scope over time is deliberately not asked here — that is Part 2's first gap, and
+asking it twice would hand the candidate their own finding.
 
 **45 of the 100 marks mark themselves** — Parts 1 and 4 entirely, and both
 dropdowns on each request in Part 3 — so the interviewer has a result before

@@ -189,7 +189,7 @@ export default async function PortalPage() {
           </Link>
         )}
 
-        {/* Written assessment — the Product Custodian paper, its reviewer
+        {/* Written assessment — the Data Analyst paper, its reviewer
              console and its dashboard. Same RBAC-only rule as Recruitment
              above: granting the resource opts in the card. */}
         {canAssess && (
@@ -202,7 +202,7 @@ export default async function PortalPage() {
             </div>
             <div>
               <p className="text-stone-800 font-semibold text-base">Written assessment</p>
-              <p className="text-stone-400 text-xs mt-0.5 leading-relaxed">Product Custodian · Submissions · Marking · Dashboard</p>
+              <p className="text-stone-400 text-xs mt-0.5 leading-relaxed">Data Analyst · Submissions · Marking · Dashboard</p>
             </div>
           </Link>
         )}
