@@ -7295,12 +7295,19 @@ model AssessmentSubmission {
   candidateId String  @map("candidate_id")
   candidate   User    @relation("AssessmentCandidate", fields: [candidateId], references: [id], onDelete: Cascade)
 
-  /// Flat map of answer key → string, keys exactly as the paper defines them
-  /// (q1…q5c, `T-101-lane`…, n1…n9, p5a…p5c — see lib/assessment/custodianPaper.ts).
-  /// Part 4 has no candidate fields: it is conducted live with the panel.
+  /// Flat map of answer key → string, keys exactly as the loaded paper defines
+  /// them (s1…s5, q1…q3c, `T-101-lane`…, r1…r5, rchk, d1…d3 in the December
+  /// 2026 revision). The paper is loaded at runtime, so this set moves with it;
+  /// an answer whose box a later revision removed stays here and stops showing.
   answersJson Json      @default("{}") @map("answers_json")
-  /// draft | submitted
+  /// draft | submitted. A sitting whose window has closed counts as submitted
+  /// whatever this says — see effectiveStatus() in lib/assessment/submissions.ts.
   status      String    @default("draft")
+  /// Set once, when the candidate presses Start with the invigilator beside
+  /// them. Null means the paper has not begun. Every deadline is this plus the
+  /// window the loaded paper publishes; the browser countdown is a courtesy,
+  /// the routes are the rule.
+  startedAt   DateTime? @map("started_at")
   submittedAt DateTime? @map("submitted_at")
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")

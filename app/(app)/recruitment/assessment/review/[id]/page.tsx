@@ -5,9 +5,9 @@ import { auth } from "@/lib/auth";
 import { buildRbacContext, can } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
 import { loadScheme } from "@/lib/assessment/scheme";
-import { readAnswers } from "@/lib/assessment/submissions";
+import { autoMark, readAnswers } from "@/lib/assessment/submissions";
 import { loadPaper } from "@/lib/assessment/paper";
-import type { PartId } from "@/lib/assessment/paperTypes";
+import { PART_IDS, keyToPart, partById, ticketsBlockOf, type PartId } from "@/lib/assessment/paperTypes";
 import type { Scheme } from "@/lib/assessment/schemeTypes";
 import ReviewClient, { type KeyFragment, type PartKey, type SchemeView } from "./ReviewClient";
 
@@ -35,6 +35,7 @@ function partFragments(id: PartId, scheme: Scheme): KeyFragment[] {
     if (text) out.push({ label, text });
   };
   push("Note", k.note);
+  push("Marking the written line", k.lineNote);
   push("Load-bearing fact", k.loadBearing);
   push("Ownership", k.ownership);
   push("This system's own history", k.history);
@@ -105,14 +106,25 @@ export default async function AssessmentReviewPage({ params }: { params: Promise
   let view: SchemeView | null = null;
   if (loaded.ok) {
     const scheme = loaded.scheme;
-    const expected = new Map((scheme.parts.p2?.expected ?? []).map((e) => [e.id, e]));
-    const parts: PartKey[] = marking.parts.map((p) => ({
+    // Whichever part carries the requests also carries their expected answers —
+    // Part 2 in the take-home, Part 3 now. Found by shape, not by part id.
+    const expected = new Map(
+      PART_IDS.flatMap((id) => (scheme.parts[id]?.expected ?? []).map((e) => [e.id, e] as const)),
+    );
+    const parts: PartKey[] = marking.parts.map((p) => {
+      const tickets = ticketsBlockOf(partById(paper, p.id))?.tickets;
+      return {
       id: p.id,
       frags: partFragments(p.id, scheme),
       bands: scheme.parts[p.id]?.bands ?? [],
+      items: (scheme.parts[p.id]?.items ?? []).map((it) => ({
+        id: it.id,
+        answer: it.answer,
+        why: it.why,
+      })),
       tickets:
-        p.id === "p2"
-          ? paper.tickets.map((t) => {
+        tickets
+          ? tickets.map((t) => {
               const kt = scheme.tickets[t.id];
               const exp = expected.get(t.id);
               const frags: KeyFragment[] = [];
@@ -127,7 +139,8 @@ export default async function AssessmentReviewPage({ params }: { params: Promise
               return { id: t.id, title: kt?.title ?? "", frags };
             })
           : undefined,
-    }));
+      };
+    });
     view = {
       preamble: scheme.preamble,
       rejects: scheme.rejects,
@@ -139,6 +152,13 @@ export default async function AssessmentReviewPage({ params }: { params: Promise
       sourceSha: loaded.sourceSha,
     };
   }
+
+  // Marked before the page renders, from the key currently loaded — so the
+  // panel sees a result the moment the paper arrives, which is the whole reason
+  // the interview can be the same day. Nothing is stored: re-marking a paper
+  // after the key is corrected needs only a reload.
+  const answers = readAnswers(sub.answersJson);
+  const auto = autoMark(paper, marking, answers, keyToPart(paper));
 
   return (
     <div className="min-h-screen bg-stone-50">
@@ -175,7 +195,21 @@ export default async function AssessmentReviewPage({ params }: { params: Promise
           email={sub.candidate.email}
           status={sub.status}
           submittedAt={sub.submittedAt?.toISOString() ?? null}
-          answers={readAnswers(sub.answersJson)}
+          answers={answers}
+          auto={{
+            items: auto.items.map((i) => ({
+              k: i.k,
+              part: i.part,
+              got: i.got,
+              accept: [...i.accept],
+              ok: i.ok,
+              marks: i.marks,
+            })),
+            byPart: auto.byPart,
+            got: auto.got,
+            max: auto.max,
+            blank: auto.blank,
+          }}
           initialScore={{
             p1: sub.score?.p1 ?? null,
             p2: sub.score?.p2 ?? null,

@@ -5,8 +5,15 @@ import { auth } from "@/lib/auth";
 import { buildRbacContext, can } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
 import { loadPaper } from "@/lib/assessment/paper";
-import { totalMaxOf } from "@/lib/assessment/paperTypes";
-import { ASSESSMENT_KEY, bandOf, totalOf, type ScoreShape } from "@/lib/assessment/submissions";
+import { keyToPart, totalMaxOf } from "@/lib/assessment/paperTypes";
+import {
+  ASSESSMENT_KEY,
+  autoMark,
+  bandOf,
+  readAnswers,
+  totalOf,
+  type ScoreShape,
+} from "@/lib/assessment/submissions";
 import { BAND_TONE } from "../bandTone";
 
 /**
@@ -19,6 +26,10 @@ import { BAND_TONE } from "../bandTone";
  *
  * The distribution is built from whatever bands the paper carries, however many
  * there are — three today — rather than from three hard-coded thresholds.
+ *
+ * The automatic column is the one to read on the day: it needs no reviewer, so
+ * it is populated for every submitted paper, where Total stays blank until
+ * somebody has read the written parts.
  */
 
 export const dynamic = "force-dynamic";
@@ -54,7 +65,15 @@ export default async function AssessmentDashboardPage() {
             notes: {},
           }
         : null;
-      return { s, sc, total: totalOf(sc), band: bandOf(sc, bands) };
+      const auto = loadedPaper.ok
+        ? autoMark(
+            loadedPaper.paper,
+            loadedPaper.marking,
+            readAnswers(s.answersJson),
+            keyToPart(loadedPaper.paper),
+          )
+        : null;
+      return { s, sc, total: totalOf(sc), band: bandOf(sc, bands), auto };
     })
     .sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
 
@@ -148,13 +167,14 @@ export default async function AssessmentDashboardPage() {
                         {p.n.replace("Part ", "P")}
                       </th>
                     ))}
+                    <th className="px-3 py-2 text-right font-semibold">Auto</th>
                     <th className="px-3 py-2 text-right font-semibold">Total</th>
                     <th className="px-4 py-2 font-semibold">Band</th>
                     <th className="px-3 py-2 text-right font-semibold">Signals</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map(({ s, sc, total, band }) => (
+                  {rows.map(({ s, sc, total, band, auto }) => (
                     <tr key={s.id} className="border-t border-stone-100 hover:bg-stone-50">
                       <td className="px-4 py-2.5">
                         <Link
@@ -174,6 +194,16 @@ export default async function AssessmentDashboardPage() {
                           {typeof sc?.[p.id] === "number" ? sc[p.id] : "—"}
                         </td>
                       ))}
+                      <td className="px-3 py-2.5 text-right tabular-nums text-stone-600">
+                        {auto ? (
+                          <>
+                            {auto.got}
+                            <span className="text-stone-400">/{auto.max}</span>
+                          </>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                       <td className="px-3 py-2.5 text-right tabular-nums font-medium text-stone-900">
                         {total === null ? "—" : total}
                       </td>
@@ -195,6 +225,19 @@ export default async function AssessmentDashboardPage() {
               <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-stone-400">
                 Average by part · {scored.length} scored of {rows.length} · out of {totalMax}
               </p>
+              {(() => {
+                const withAuto = rows.filter((r) => r.auto && r.auto.max > 0);
+                if (!withAuto.length) return null;
+                const mean =
+                  withAuto.reduce((t, r) => t + r.auto!.got, 0) / withAuto.length;
+                return (
+                  <p className="mb-3 text-[12px] text-stone-500">
+                    Automatic marks average {mean.toFixed(1)} of {withAuto[0].auto!.max}, across{" "}
+                    {withAuto.length} {withAuto.length === 1 ? "paper" : "papers"} — available
+                    without a reviewer.
+                  </p>
+                );
+              })()}
               {parts.map((p) => {
                 const vals = scored
                   .map((r) => r.sc?.[p.id])

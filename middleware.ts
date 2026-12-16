@@ -106,7 +106,7 @@ function partnerAllowedPath(pathname: string): boolean {
   return false;
 }
 
-// Paths an "assessment-candidate" role may reach: their own paper, the two
+// Paths an "assessment-candidate" role may reach: their own paper, the three
 // APIs behind it, and account self-service so they can change the password they
 // were sent. Everything else → the paper.
 //
@@ -120,6 +120,12 @@ function partnerAllowedPath(pathname: string): boolean {
 function assessmentCandidateAllowedPath(pathname: string): boolean {
   if (pathname === "/recruitment/assessment") return true;
   if (pathname === "/api/assessment/submission") return true;
+  // Starting the sitting. Without this entry the Start button redirects
+  // silently and no candidate can begin the paper at all — the exact failure
+  // the note above describes, and the reason these are listed one by one rather
+  // than as a prefix: a prefix would also hand over /api/assessment/submissions,
+  // which is every other candidate's paper.
+  if (pathname === "/api/assessment/start") return true;
   // The password form is on /settings ITSELF in this app — there is no
   // /settings/account page (the partner lane's allowlist entry for that path
   // has never matched anything). Exact match, not a prefix: /settings/users and

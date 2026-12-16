@@ -5,14 +5,17 @@ import { Loader2, Save } from "lucide-react";
 import { SurfaceProvider } from "@/components/rbac/RbacProviders";
 import { fetchJson, describeFetchError } from "@/lib/fetchJson";
 import {
-  p1Fields,
+  partById,
+  repeatFields,
   ticketFieldKey,
+  ticketsBlockOf,
   totalMaxOf,
   type Marking,
   type Paper,
   type PartId,
 } from "@/lib/assessment/paperTypes";
 import { bandOf, clampPartScore, totalOf, type ScoreShape } from "@/lib/assessment/submissions";
+import InlineMd from "../../InlineMd";
 import { BAND_TONE } from "../../bandTone";
 
 /**
@@ -34,11 +37,21 @@ import { BAND_TONE } from "../../bandTone";
 
 export type KeyFragment = { label: string; text: string };
 
+export type AutoView = {
+  items: { k: string; part: PartId | null; got: string; accept: string[]; ok: boolean; marks: number }[];
+  byPart: Partial<Record<PartId, { got: number; max: number; right: number; of: number }>>;
+  got: number;
+  max: number;
+  blank: number;
+};
+
 export type PartKey = {
   id: PartId;
   frags: KeyFragment[];
   bands: { label: string; range: string; body: string }[];
-  /** p2 only: the scheme entry per request. */
+  /** For the fixed-answer parts: the answer and why, keyed by answer key. */
+  items: { id: string; answer: string; why: string }[];
+  /** Only the part that carries the requests: the scheme entry per request. */
   tickets?: { id: string; title: string; frags: KeyFragment[] }[];
 };
 
@@ -53,33 +66,6 @@ export type SchemeView = {
   sourceSha: string | null;
 };
 
-/**
- * The scheme's strings carry inline Markdown — `**bold**`, `*italic*`,
- * `` `code` ``. Rendered by splitting on the markers and emitting elements, so
- * no scheme string is ever fed to dangerouslySetInnerHTML. Candidate answers do
- * NOT go through this: they are plain text and stay plain text.
- */
-function InlineMd({ children }: { children: string }) {
-  const parts = useMemo(() => {
-    const out: React.ReactNode[] = [];
-    const re = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
-    let last = 0;
-    let m: RegExpExecArray | null;
-    let i = 0;
-    while ((m = re.exec(children))) {
-      if (m.index > last) out.push(children.slice(last, m.index));
-      const tok = m[0];
-      if (tok.startsWith("**")) out.push(<strong key={i++} className="font-semibold text-stone-900">{tok.slice(2, -2)}</strong>);
-      else if (tok.startsWith("`")) out.push(<code key={i++} className="rounded bg-stone-200/70 px-1 font-mono text-[11.5px]">{tok.slice(1, -1)}</code>);
-      else out.push(<em key={i++} className="italic">{tok.slice(1, -1)}</em>);
-      last = m.index + tok.length;
-    }
-    if (last < children.length) out.push(children.slice(last));
-    return out;
-  }, [children]);
-  return <>{parts}</>;
-}
-
 export default function ReviewClient({
   paper,
   marking,
@@ -89,6 +75,7 @@ export default function ReviewClient({
   status,
   submittedAt,
   answers,
+  auto,
   initialScore,
   lastReviewer,
   lastSavedAt,
@@ -103,6 +90,8 @@ export default function ReviewClient({
   status: string;
   submittedAt: string | null;
   answers: Record<string, string>;
+  /** Everything the application marked itself, computed server-side on read. */
+  auto: AutoView;
   initialScore: ScoreShape;
   lastReviewer: string | null;
   lastSavedAt: string | null;
@@ -266,9 +255,9 @@ export default function ReviewClient({
               </div>
 
               <div className="px-4 py-4">
-                {p.id === "p2" ? (
+                {ticketsBlockOf(partById(paper, p.id)) ? (
                   <div className="space-y-5">
-                    {paper.tickets.map((t) => {
+                    {ticketsBlockOf(partById(paper, p.id))!.tickets.map((t) => {
                       const kt = k?.tickets?.find((x) => x.id === t.id);
                       return (
                         <div key={t.id}>
@@ -276,7 +265,7 @@ export default function ReviewClient({
                             {t.id} — {kt?.title || t.subject}
                           </p>
                           <Split
-                            answer={paper.ticketFields.map((f) => ({
+                            answer={ticketsBlockOf(partById(paper, p.id))!.fields.map((f) => ({
                               label: f.label,
                               value: answers[ticketFieldKey(t.id, f.k)],
                             }))}
@@ -289,6 +278,71 @@ export default function ReviewClient({
                 ) : (
                   <Split answer={answerRows(paper, p.id, answers)} frags={k?.frags ?? []} />
                 )}
+
+                {(() => {
+                  const mine = auto.items.filter((i) => i.part === p.id);
+                  if (!mine.length) return null;
+                  const tally = auto.byPart[p.id];
+                  const why = new Map((k?.items ?? []).map((it) => [it.id, it]));
+                  const whole = tally ? tally.max === p.max : false;
+                  return (
+                    <div className="mt-4 rounded-md border border-stone-300 bg-white">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-3 py-2">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                          Marked automatically
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[12px] font-semibold tabular-nums text-stone-700">
+                            {tally?.got ?? 0}/{tally?.max ?? 0}
+                            <span className="ml-1.5 font-normal text-stone-400">
+                              ({tally?.right ?? 0} of {tally?.of ?? 0} right)
+                            </span>
+                          </span>
+                          {canScore && whole && score[p.id] !== (tally?.got ?? 0) && (
+                            <button
+                              type="button"
+                              onClick={() => setScore((v) => ({ ...v, [p.id]: tally?.got ?? 0 }))}
+                              className="rounded border border-stone-300 px-2 py-0.5 text-[11px] text-stone-600 hover:bg-stone-50"
+                            >
+                              Use as the score
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="divide-y divide-stone-100">
+                        {mine.map((i) => {
+                          const reason = why.get(i.k);
+                          return (
+                            <div key={i.k} className="px-3 py-2">
+                              <div className="flex flex-wrap items-baseline gap-2">
+                                <span
+                                  className={`shrink-0 text-[12px] font-semibold ${i.ok ? "text-emerald-700" : "text-red-700"}`}
+                                  aria-label={i.ok ? "correct" : "incorrect"}
+                                >
+                                  {i.ok ? "✓" : "✗"}
+                                </span>
+                                <span className="font-mono text-[11.5px] text-stone-500">{i.k}</span>
+                                <span className="text-[12.5px] text-stone-800">
+                                  {i.got ? i.got : <em className="text-stone-400">nothing chosen</em>}
+                                </span>
+                                {!i.ok && (
+                                  <span className="text-[12px] text-stone-500">
+                                    → expected <span className="font-medium text-stone-700">{i.accept.join(" / ")}</span>
+                                  </span>
+                                )}
+                              </div>
+                              {reason && (
+                                <p className="mt-1 text-[12px] leading-relaxed text-stone-500">
+                                  <InlineMd>{reason.why}</InlineMd>
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {k && k.bands.length > 0 && (
                   <div className="mt-4 rounded-md border border-stone-200 bg-stone-50 p-3">
@@ -359,27 +413,49 @@ export default function ReviewClient({
   );
 }
 
-/** The candidate's answers for a non-Part-2 part, in paper order. */
+/**
+ * The candidate's answers for a part, in paper order, built from that part's own
+ * blocks.
+ *
+ * Derived rather than enumerated: the earlier version had a branch per part id
+ * ("p1 is five findings, p3 is a field table…"), which meant every revision of
+ * the paper silently stopped rendering a part — it would fall through to the
+ * default and the reviewer would see a placeholder where the answers should be.
+ * Now a part the paper has never had before renders correctly on the first load.
+ */
 function answerRows(paper: Paper, id: PartId, a: Record<string, string>): { label: string; value?: string }[] {
-  if (id === "p1") {
-    const rows: { label: string; value?: string }[] = [];
-    for (let i = 1; i <= paper.p1FindingCount; i++) {
-      const fs = p1Fields(paper, i);
-      if (!fs.some((f) => (a[f.k] ?? "").trim())) continue;
-      rows.push({ label: `Finding ${i} · what is unsettled`, value: a[fs[0].k] });
-      rows.push({ label: "· who would answer it", value: a[fs[1].k] });
-      rows.push({ label: "· risk to Delhi", value: a[fs[2].k] });
+  const part = partById(paper, id);
+  if (!part) return [{ label: "This part is not in the loaded paper", value: "" }];
+
+  const rows: { label: string; value?: string }[] = [];
+  for (const b of part.blocks) {
+    switch (b.kind) {
+      case "statements":
+        b.statements.forEach((st, i) => {
+          // The statement itself is on the paper, which the reviewer can open;
+          // here the key is what matters, because it joins to the scheme's
+          // answer and to the automatic mark beside it.
+          rows.push({ label: `${i + 1} · ${st.k}`, value: a[st.k] });
+        });
+        break;
+      case "repeat":
+        for (let i = 1; i <= b.count; i++) {
+          const fs = repeatFields(b, i);
+          if (!fs.some((f) => (a[f.k] ?? "").trim())) continue;
+          fs.forEach((f, n) => {
+            rows.push({ label: n === 0 ? `${b.itemLabel} ${i} · ${f.label}` : `· ${f.label}`, value: a[f.k] });
+          });
+        }
+        break;
+      case "fields":
+        for (const f of b.fields) rows.push({ label: f.label, value: a[f.k] });
+        break;
+      case "tickets":
+        // Rendered against the scheme request by request, above.
+        break;
     }
-    return rows.length ? rows : [{ label: "Findings", value: "" }];
   }
-  if (id === "p3") return paper.part3Fields.map((f) => ({ label: f.label, value: a[f.k] }));
-  if (id === "p5") return paper.part5Fields.map((f) => ({ label: f.label, value: a[f.k] }));
-  return [
-    {
-      label: "Transcript and ten-line test note",
-      value: "Conducted live with the panel — nothing is submitted here.",
-    },
-  ];
+  return rows.length ? rows : [{ label: "Nothing answered", value: "" }];
 }
 
 function Split({

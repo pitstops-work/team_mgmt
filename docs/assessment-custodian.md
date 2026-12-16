@@ -8,6 +8,42 @@ owner's organisation could not write to it — half the submissions travelled as
 a base64 code the candidate emailed and the panel pasted in. Real logins
 replace that; the code path is gone.
 
+## How it runs (December 2026)
+
+**One supervised sitting of 60 minutes, then the interview the same day.** The
+candidate attends in person or on a call, signs in, shares their screen, and
+presses Start with a member of staff beside them. The staff member does not mark
+and does not need an account — the clock and the Finish button are on the
+candidate's own screen, which is being shared anyway.
+
+It was a 48-hour take-home of 285 indicative minutes until 16 December 2026. The
+take-home paper is kept at `docs/archive/` in the private repo, and its Parts 4
+and 5 under `retired` in `key.json`, so either can be swapped back.
+
+Five parts, 100 marks, 56 minutes of work inside a 60-minute window:
+
+| | Part | Marks | Shape |
+|---|---|---|---|
+| 1 | Programme scope | 10 | Five determinations against §2.6 |
+| 2 | Reading the briefing | 15 | Three findings |
+| 3 | The request queue | 40 | Five requests |
+| 4 | Reviewing work produced with AI | 20 | Five determinations on a specification, and one line |
+| 5 | One decision | 15 | Three answers |
+
+**45 of the 100 marks mark themselves** — Parts 1 and 4 entirely, and both
+dropdowns on each request in Part 3 — so the interviewer has a result before
+walking in. See *Automatic marking* below.
+
+**Sections 1 and 2 go out in advance** as pre-reading; `tools/build-paper.py`
+writes `build/briefing.md` from the same source as the paper's own copy of them,
+so the two cannot diverge. The hour does not allow for reading the briefing cold.
+
+**The live exercise is not in this app.** What the paper cannot show — whether a
+candidate can get work out of an AI assistant — is twenty minutes in the
+interview, over a generated extract with four faults planted in it. Brief,
+answers and rubric are in the private repo at `docs/live-exercise.md`; the
+interviewer sheet links to it by name.
+
 ## The marking scheme is not in this repository
 
 `pitstops-work/team_mgmt` is public on GitHub. The answer key and the model
@@ -137,25 +173,73 @@ or ask for a lock.
 |---|---|---|
 | `/recruitment/assessment` | `assessment.take` | The paper. A panel member is redirected to the review list. |
 | `/recruitment/assessment/review` | `assessment.read` | Submission list; `?paper=1` previews the paper read-only. |
-| `/recruitment/assessment/review/<id>` | `assessment.read` | Answers beside the scheme; per-part score, rejects, signals. `score` to save. |
-| `/recruitment/assessment/dashboard` | `assessment.list` | Per-part scores, distribution, averages, who is unmarked. |
+| `/recruitment/assessment/review/<id>` | `assessment.read` | Answers beside the scheme; per-part score, rejects, signals, and the automatic marks. `score` to save. |
+| `/recruitment/assessment/review/<id>/sheet` | `assessment.read` | **One page for the interviewer**, print-styled: automatic result, what they got wrong with the key's reason, their own sentences, questions to ask. |
+| `/recruitment/assessment/dashboard` | `assessment.list` | Per-part scores, automatic column, distribution, averages, who is unmarked. |
 
-APIs: `PUT`/`POST`/`GET /api/assessment/submission` (the candidate's own paper —
-no id on the wire, the row is resolved from the session) and
-`PUT /api/assessment/submissions/<id>/score`.
+APIs: `GET`/`PUT`/`POST /api/assessment/submission` (the candidate's own paper —
+no id on the wire, the row is resolved from the session),
+`POST /api/assessment/start`, and `PUT /api/assessment/submissions/<id>/score`.
 
-## Part 4
+Each candidate path needs an entry in `assessmentCandidateAllowedPath` in
+`middleware.ts` as well as the RBAC grant — per [[middleware_rbac_layering]],
+that list runs BEFORE RBAC, so a missing entry makes the click redirect in
+silence. They are listed one at a time and not as an `/api/assessment` prefix,
+because a prefix would also hand over `/api/assessment/submissions`, which is
+every other candidate's paper.
 
-Conducted live with the panel, so it has no candidate-facing form — only a
-score box and a note field on the review screen. That note is the only record
-of the live exercise.
+## The window
+
+`AssessmentSubmission.startedAt` is stamped once, by `POST /api/assessment/start`,
+and never moves: a second call returns the first start, so a reload, a dropped
+connection or a double click buys nobody another hour. A row that already exists
+with a null `startedAt` is stamped rather than left — otherwise that candidate
+would be refused every save for ever.
+
+Everything after that is computed from `startedAt` plus the paper's own
+`windowMinutes`:
+
+- **The routes refuse writes past the deadline.** The countdown in the browser
+  is a courtesy; `windowClosed()` in the save path is the rule.
+- **A sitting that times out still reaches the panel.** The close flips the row
+  to `submitted`, and `effectiveStatus()` treats a closed window as submitted
+  whatever the stored status says — a paper abandoned at 59 minutes must not sit
+  in the list as a draft on the one day it is needed.
+- **The paper is only in the payload while the sitting is running.** Before
+  Start the page renders `StartGate` without the paper prop at all; after the
+  close it renders a completion notice. A timed sitting that serves the
+  questions an hour early is not a timed sitting.
+
+## Automatic marking
+
+`key.json` carries an `auto` map — answer key → accepted values and marks — which
+`build-paper.py` copies into `marking.auto`. `autoMark()` runs **on read**, so
+nothing is stored and a corrected key re-marks every paper on the next reload.
+
+Three guards, because a box that silently stops being marked is worse than one
+that is marked wrongly:
+
+1. `build-paper.py` **fails** if an `auto` key is not a box the paper generates.
+2. It also fails if an accepted value is not an option that box offers — such a
+   value could never be chosen, so it would mark everyone zero.
+3. `validatePaper()` refuses a paper whose `marking.auto` names an unknown key,
+   so the same check holds for a paper loaded from anywhere.
+
+These are **answers**, so they live in `Marking`, never in `Paper` — see *Why
+the candidate's copy is a projection* below. `marking.auto` would have been in a
+candidate's page payload under the old cast.
 
 ## The paper is not in this repository either
 
 Not for secrecy — every candidate reads it — but because it is still being
-written, and because the nine Part 2 request bodies are verbatim, so the only
-copy that should exist is the one in the private repo's
-`docs/mis-custodian-assignment.md`.
+written, and because the Part 3 request bodies are verbatim, so the only copy
+that should exist is the one in the private repo's
+`docs/mis-custodian-assignment.md`. A part's SHAPE is data too: each part
+carries its own intro and a list of blocks (`statements`, `repeat`, `tickets`,
+`fields`), so turning nine requests into five, or an eight-point design question
+into three boxes, is a row edit. An earlier version named each part's shape in
+the type (`p1FindingCount`, `part3Fields`) and so needed a deploy to change the
+paper's structure, which defeated the point of loading it at runtime.
 
 `lib/assessment/paper.ts` loads it exactly as the scheme is loaded, first hit
 wins: the `AssessmentScheme` row with key **`custodian-paper`**, then
@@ -192,10 +276,17 @@ itself:
 
 ### What is still a code change
 
-- **A sixth part.** `AssessmentScore` stores p1…p5 as five columns, so adding
-  the 20-minute discussion as a scored part needs a migration. Reweighting the
-  five is not a code change.
+- **A sixth part.** `AssessmentScore` stores p1…p5 as five columns, so a sixth
+  scored part needs a migration. Reweighting the five, renaming them, reordering
+  them, or changing any part's shape is not a code change.
+- **A new kind of block.** `statements`, `repeat`, `tickets` and `fields` cover
+  the current paper; a fifth kind needs a case in `validatePaper`, in
+  `blockFieldKeys`, and in the three places that render blocks (PaperClient,
+  the console's `answerRows`, the sheet's `writtenAnswers`).
 - **A new kind of field.** `PaperField.kind` is text / textarea / select.
+- **The length of the sitting is not** — `windowMinutes` comes from section 9 of
+  the paper, and `build-paper.py` refuses to build a paper whose parts' own
+  indicative times add up to more than the window it publishes.
 
 ### What to be careful about
 
@@ -223,9 +314,15 @@ candidate, which is the safe direction.
 ### Checking the boundary again
 
 The check worth re-running after any change to this surface: sign in as a
-candidate-role user, fetch `/recruitment/assessment` plus every `/_next` asset
-it references, and grep the lot for distinctive phrases from `key.json`. The
-positive control is the same grep against the console at
-`/recruitment/assessment/review/<id>` as a panel user — which shows 77 of 108
-fragments, so a zero on the candidate's side means the boundary holds rather
-than that the test is broken.
+candidate-role user, **press Start** (the paper is not in the payload before
+that), fetch `/recruitment/assessment` plus every `/_next` asset it references,
+and grep the lot for distinctive phrases from `key.json`. The positive control
+is the same grep against the console at `/recruitment/assessment/review/<id>` as
+a panel user — which shows 77 of 108 fragments, so a zero on the candidate's
+side means the boundary holds rather than that the test is broken.
+
+Since December 2026 there is a second thing to grep for, and it is sharper than
+the band labels: **`marking.auto` is the literal answer key to Parts 1 and 4**.
+Grep the candidate payload for the accepted values in their distinctive
+combination — `"accept"`, and the option strings in the order the key lists them.
+A candidate who could read that would score 45 without reading a question.
