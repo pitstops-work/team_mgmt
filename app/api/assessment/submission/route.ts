@@ -3,6 +3,8 @@ import { auth } from "@/lib/auth";
 import { buildRbacContext, can } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
 import { ASSESSMENT_KEY, readAnswers, sanitiseAnswers } from "@/lib/assessment/submissions";
+import { loadPaper } from "@/lib/assessment/paper";
+import { fieldKeySet } from "@/lib/assessment/paperTypes";
 
 /**
  * The candidate's own paper. GET reads it, PUT saves a draft, POST submits.
@@ -12,8 +14,11 @@ import { ASSESSMENT_KEY, readAnswers, sanitiseAnswers } from "@/lib/assessment/s
  * candidate's paper by guessing. Gated on `assessment.take`, which only the
  * `assessment-candidate` role and super-admin hold.
  *
- * This route never touches lib/assessment/scheme.ts. Nothing it returns could
- * carry the marking scheme even by accident.
+ * It does load the PAPER, for one reason: which answer keys a save may carry
+ * is the paper's business, not this route's. A field the current paper does not
+ * define is dropped rather than stored. (It never touches
+ * lib/assessment/scheme.ts — nothing it returns could carry the marking scheme
+ * even by accident.)
  */
 
 export const runtime = "nodejs";
@@ -98,7 +103,15 @@ async function parseBody(
   if (!body || typeof body !== "object" || typeof body.answers !== "object" || body.answers === null) {
     return { error: Response.json({ error: "Bad body — expected { answers: object }" }, { status: 400 }) };
   }
-  const answers = sanitiseAnswers(body.answers as Record<string, unknown>);
+  const loaded = await loadPaper();
+  if (!loaded.ok) {
+    // Refuse rather than accept a save we cannot validate: with no paper there
+    // is no field list, and storing whatever was sent would put keys in the
+    // row that no revision ever defined.
+    console.error(`[assessment] save refused, paper not loaded: ${loaded.reason}`);
+    return { error: Response.json({ error: "The paper is not available. Nothing was saved." }, { status: 503 }) };
+  }
+  const answers = sanitiseAnswers(body.answers as Record<string, unknown>, fieldKeySet(loaded.paper));
   const size = Object.values(answers).reduce((n, v) => n + v.length, 0);
   if (size > MAX_CHARS) {
     return { error: Response.json({ error: "That is longer than the paper allows." }, { status: 413 }) };

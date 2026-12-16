@@ -4,17 +4,21 @@ import { ChevronLeft } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { buildRbacContext, can } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
-import { PARTS, TOTAL_MAX } from "@/lib/assessment/custodianPaper";
-import { ASSESSMENT_KEY, HIRE_BANDS, bandOf, totalOf, type ScoreShape } from "@/lib/assessment/submissions";
+import { loadPaper } from "@/lib/assessment/paper";
+import { totalMaxOf } from "@/lib/assessment/paperTypes";
+import { ASSESSMENT_KEY, bandOf, totalOf, type ScoreShape } from "@/lib/assessment/submissions";
 import { BAND_TONE } from "../bandTone";
 
 /**
  * Every candidate, per-part scores, the distribution against the hire bands,
  * the average by part, and who is still unmarked. Gated on `assessment.list`.
  *
- * No scheme content here, and `lib/assessment/scheme.ts` is not imported: the
- * hire-band thresholds and labels are in the paper's own weighting table, so
- * nothing on this page is secret. One fewer place the answer key is read.
+ * `lib/assessment/scheme.ts` is still not imported here: the weights and the
+ * bands come from the paper's marking block, which is all this page needs. One
+ * fewer place the answer key is read.
+ *
+ * The distribution is built from whatever bands the paper carries, however many
+ * there are — three today — rather than from three hard-coded thresholds.
  */
 
 export const dynamic = "force-dynamic";
@@ -24,10 +28,17 @@ export default async function AssessmentDashboardPage() {
   const ctx = await buildRbacContext(session, { surface: "assessment.dashboard" });
   if (!(await can(ctx, "assessment", "list"))) notFound();
 
-  const subs = await prisma.assessmentSubmission.findMany({
-    where: { assessment: ASSESSMENT_KEY },
-    include: { candidate: { select: { name: true, email: true } }, score: true },
-  });
+  const [subs, loadedPaper] = await Promise.all([
+    prisma.assessmentSubmission.findMany({
+      where: { assessment: ASSESSMENT_KEY },
+      include: { candidate: { select: { name: true, email: true } }, score: true },
+    }),
+    loadPaper(),
+  ]);
+
+  const parts = loadedPaper.ok ? loadedPaper.marking.parts : [];
+  const bands = loadedPaper.ok ? loadedPaper.marking.hireBands : [];
+  const totalMax = loadedPaper.ok ? totalMaxOf(loadedPaper.marking) : 0;
 
   const rows = subs
     .map((s) => {
@@ -43,23 +54,34 @@ export default async function AssessmentDashboardPage() {
             notes: {},
           }
         : null;
-      return { s, sc, total: totalOf(sc), band: bandOf(sc) };
+      return { s, sc, total: totalOf(sc), band: bandOf(sc, bands) };
     })
     .sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
 
-  const buckets = [
-    { label: `Hire ${HIRE_BANDS[0].from}+`, n: 0, cls: "bg-emerald-500" },
-    { label: `${HIRE_BANDS[1].from}–${HIRE_BANDS[0].from - 1}`, n: 0, cls: "bg-amber-500" },
-    { label: `Under ${HIRE_BANDS[1].from}`, n: 0, cls: "bg-red-500" },
-    { label: "Reject", n: 0, cls: "bg-stone-700" },
-    { label: "Unscored", n: 0, cls: "bg-stone-300" },
-  ];
+  // One bucket per band, in the paper's order, then the two that are not
+  // bands at all. The band a score falls in is the first whose threshold it
+  // reaches, which is how bandOf reads them too.
+  const buckets = bands.map((b, i) => ({
+    label:
+      i === 0
+        ? `${b.label} ${b.from}+`
+        : b.from === 0
+          ? `Under ${bands[i - 1].from}`
+          : `${b.from}–${bands[i - 1].from - 1}`,
+    n: 0,
+    cls: i === 0 ? "bg-emerald-500" : i === bands.length - 1 ? "bg-red-500" : "bg-amber-500",
+  }));
+  const rejectBucket = { label: "Reject", n: 0, cls: "bg-stone-700" };
+  const unscoredBucket = { label: "Unscored", n: 0, cls: "bg-stone-300" };
+  buckets.push(rejectBucket, unscoredBucket);
   for (const r of rows) {
-    if (r.sc?.rejects.length) buckets[3].n++;
-    else if (r.total === null) buckets[4].n++;
-    else if (r.total >= HIRE_BANDS[0].from) buckets[0].n++;
-    else if (r.total >= HIRE_BANDS[1].from) buckets[1].n++;
-    else buckets[2].n++;
+    if (r.sc?.rejects.length) rejectBucket.n++;
+    else if (r.total === null) unscoredBucket.n++;
+    else {
+      const i = bands.findIndex((b) => r.total! >= b.from);
+      if (i >= 0) buckets[i].n++;
+      else unscoredBucket.n++;
+    }
   }
   const peak = Math.max(1, ...buckets.map((b) => b.n));
   const scored = rows.filter((r) => r.sc);
@@ -80,6 +102,17 @@ export default async function AssessmentDashboardPage() {
           {rows.length} {rows.length === 1 ? "candidate" : "candidates"} · {scored.length} scored ·{" "}
           {rows.length - scored.length} awaiting review
         </p>
+
+        {!loadedPaper.ok ? (
+          <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900">
+            No paper is loaded, so there are no weights and no bands: every total below reads as
+            unscored. Load it with{" "}
+            <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11.5px]">
+              npx tsx scripts/load-custodian-paper.ts &lt;path&gt;
+            </code>
+            .
+          </p>
+        ) : null}
 
         {rows.length === 0 ? (
           <div className="mt-6 rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-[13px] text-stone-500">
@@ -110,7 +143,7 @@ export default async function AssessmentDashboardPage() {
                 <thead className="bg-stone-50 text-left text-[11px] uppercase tracking-wide text-stone-400">
                   <tr>
                     <th className="px-4 py-2 font-semibold">Candidate</th>
-                    {PARTS.map((p) => (
+                    {parts.map((p) => (
                       <th key={p.id} className="px-2 py-2 text-right font-semibold">
                         {p.n.replace("Part ", "P")}
                       </th>
@@ -136,7 +169,7 @@ export default async function AssessmentDashboardPage() {
                           </span>
                         )}
                       </td>
-                      {PARTS.map((p) => (
+                      {parts.map((p) => (
                         <td key={p.id} className="px-2 py-2.5 text-right tabular-nums text-stone-600">
                           {typeof sc?.[p.id] === "number" ? sc[p.id] : "—"}
                         </td>
@@ -160,9 +193,9 @@ export default async function AssessmentDashboardPage() {
 
             <div className="mt-4 rounded-lg border border-stone-200 bg-white p-4">
               <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-stone-400">
-                Average by part · {scored.length} scored of {TOTAL_MAX === 100 ? rows.length : rows.length}
+                Average by part · {scored.length} scored of {rows.length} · out of {totalMax}
               </p>
-              {PARTS.map((p) => {
+              {parts.map((p) => {
                 const vals = scored
                   .map((r) => r.sc?.[p.id])
                   .filter((v): v is number => typeof v === "number");

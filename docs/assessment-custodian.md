@@ -42,7 +42,7 @@ changed in place.
 
 The module is `import "server-only"`, so importing it from a `"use client"`
 file is a build failure rather than a leaked answer key. The candidate page
-imports only `lib/assessment/custodianPaper.ts`, which holds candidate-facing
+imports only `lib/assessment/paperTypes.ts`, which holds candidate-facing
 prose and nothing else. The only page that renders scheme content is
 `/recruitment/assessment/review/[id]`, and it flattens the scheme into labelled
 paragraphs before handing them to the client component.
@@ -150,11 +150,82 @@ Conducted live with the panel, so it has no candidate-facing form — only a
 score box and a note field on the review screen. That note is the only record
 of the live exercise.
 
-## Editing the paper
+## The paper is not in this repository either
 
-Edit `docs/mis-custodian-assignment.md` in the private repo and re-extract;
-`lib/assessment/custodianPaper.ts` is generated, not hand-typed. The nine Part 2
-request bodies are reproduced in the senders' own voice on purpose — extracting
-a requirement from informal, mistaken or over-confident prose is what Part 2
-measures. Do not tidy them. Section 2 of the briefing contains the planted gaps
-Part 1 is marked against: check the key before editing a word of it.
+Not for secrecy — every candidate reads it — but because it is still being
+written, and because the nine Part 2 request bodies are verbatim, so the only
+copy that should exist is the one in the private repo's
+`docs/mis-custodian-assignment.md`.
+
+`lib/assessment/paper.ts` loads it exactly as the scheme is loaded, first hit
+wins: the `AssessmentScheme` row with key **`custodian-paper`**, then
+`CUSTODIAN_PAPER_JSON`, then `CUSTODIAN_PAPER_PATH`. One table, two kinds of
+row; each loader validates its own shape and refuses the other's.
+
+### Revising it
+
+In the private repo:
+
+```
+python3 tools/build-paper.py
+```
+
+Then from a pitstops checkout:
+
+```
+npx tsx scripts/load-custodian-paper.ts ~/urban-mis-hiring/build/paper.json --check
+npx tsx scripts/load-custodian-paper.ts ~/urban-mis-hiring/build/paper.json
+```
+
+Live within 60 seconds. **No deploy** — that is the point of the move. Weights,
+titles, hire bands, the facts table and every word of prose are row content.
+
+`build-paper.py` derives rather than restates, so the paper cannot contradict
+itself:
+
+- the **weights** come from the section 8 table, and the build FAILS if they
+  disagree with `weights` in `key.json`;
+- the **hire bands** come from `key.json`, the only place they are defined;
+- the **facts table** at the head of the paper is computed from each part's own
+  "Indicative time" line and the submission window in section 9 — change
+  section 9 to four hours and the table follows.
+
+### What is still a code change
+
+- **A sixth part.** `AssessmentScore` stores p1…p5 as five columns, so adding
+  the 20-minute discussion as a scored part needs a migration. Reweighting the
+  five is not a code change.
+- **A new kind of field.** `PaperField.kind` is text / textarea / select.
+
+### What to be careful about
+
+**Renaming or removing a field key orphans answers.** They are stored under the
+keys the paper defined at the time. The load script counts how many submissions
+actually hold an answer under a key that is about to disappear and says so
+before writing; `--check` stops there.
+
+**The nine request bodies are in the senders' own voice on purpose** —
+extracting a requirement from informal, mistaken or over-confident prose is
+what Part 2 measures. Do not tidy them. Section 2 of the briefing contains the
+planted gaps Part 1 is marked against: check the key before editing a word of
+it.
+
+### Why the candidate's copy is a projection, not a cast
+
+`validatePaper` returns `{ paper, marking }`: `paper` is what a candidate may
+see, `marking` is the weights and the bands. It **builds** `paper` field by
+field rather than casting the parsed row, because the first version did cast
+it — and a cast narrows the type while keeping the value, so the whole row
+travelled into the candidate's page payload and the hire bands turned up in it.
+Anything added to the row but not named in that projection will not reach a
+candidate, which is the safe direction.
+
+### Checking the boundary again
+
+The check worth re-running after any change to this surface: sign in as a
+candidate-role user, fetch `/recruitment/assessment` plus every `/_next` asset
+it references, and grep the lot for distinctive phrases from `key.json`. The
+positive control is the same grep against the console at
+`/recruitment/assessment/review/<id>` as a panel user — which shows 77 of 108
+fragments, so a zero on the candidate's side means the boundary holds rather
+than that the test is broken.
