@@ -1,14 +1,22 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, AlertTriangle, BarChart3, FileText } from "lucide-react";
+import { ChevronLeft, AlertTriangle, BarChart3, FileText, Printer } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { buildRbacContext, can } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
 import { loadScheme } from "@/lib/assessment/scheme";
-import { ASSESSMENT_KEY, bandOf, readAnswers, totalOf, type ScoreShape } from "@/lib/assessment/submissions";
+import {
+  ASSESSMENT_KEY,
+  autoMark,
+  bandOf,
+  effectiveStatus,
+  readAnswers,
+  totalOf,
+  type ScoreShape,
+} from "@/lib/assessment/submissions";
 import { BAND_TONE } from "../bandTone";
 import { loadPaper } from "@/lib/assessment/paper";
-import { OPENED_KEY } from "@/lib/assessment/paperTypes";
+import { OPENED_KEY, keyToPart } from "@/lib/assessment/paperTypes";
 import PaperClient from "../PaperClient";
 
 /**
@@ -72,6 +80,9 @@ export default async function AssessmentReviewListPage({
         </div>
         <PaperClient
           paper={loadedPaper.paper}
+          // No deadline in the preview: a reviewer reading the paper is not
+          // sitting it, and a countdown here would be meaningless.
+          endsAt={null}
           initialAnswers={{ [OPENED_KEY]: "1" }}
           initialStatus="draft"
           initialSubmittedAt={null}
@@ -119,8 +130,18 @@ export default async function AssessmentReviewListPage({
           notes: {},
         }
       : null;
-    const answered = Object.values(readAnswers(s.answersJson)).filter((v) => v.trim()).length;
-    return { s, sc, total: totalOf(sc), band: bandOf(sc, bands), answered };
+    const answers = readAnswers(s.answersJson);
+    const answered = Object.values(answers).filter((v) => v.trim()).length;
+    // What the application already knows, before anybody reads a word. The
+    // interview is the same day, so this column is the one that matters on the
+    // day; the Score column stays empty until a panel member has read the prose.
+    const auto = loadedPaper.ok
+      ? autoMark(loadedPaper.paper, loadedPaper.marking, answers, keyToPart(loadedPaper.paper))
+      : null;
+    const state = loadedPaper.ok
+      ? effectiveStatus(s.status, s.startedAt, loadedPaper.paper.windowMinutes)
+      : s.status;
+    return { s, sc, total: totalOf(sc), band: bandOf(sc, bands), answered, auto, state };
   });
 
   const unmarked = rows.filter((r) => r.total === null && !r.sc?.rejects.length).length;
@@ -242,12 +263,14 @@ export default async function AssessmentReviewListPage({
                   <th className="px-4 py-2 font-semibold">Candidate</th>
                   <th className="px-4 py-2 font-semibold">State</th>
                   <th className="px-4 py-2 font-semibold">Answered</th>
+                  <th className="px-4 py-2 text-right font-semibold">Automatic</th>
                   <th className="px-4 py-2 text-right font-semibold">Score</th>
                   <th className="px-4 py-2 font-semibold">Band</th>
+                  <th className="px-4 py-2 font-semibold"><span className="sr-only">Sheet</span></th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map(({ s, total, band, answered }) => (
+                {rows.map(({ s, total, band, answered, auto, state }) => (
                   <tr key={s.id} className="border-t border-stone-100 hover:bg-stone-50">
                     <td className="px-4 py-2.5">
                       <Link
@@ -259,18 +282,30 @@ export default async function AssessmentReviewListPage({
                       <span className="block text-[11.5px] text-stone-400">{s.candidate.email}</span>
                     </td>
                     <td className="px-4 py-2.5 text-stone-600">
-                      {s.status === "submitted" ? (
+                      {state === "submitted" ? (
                         <>
-                          Submitted
+                          {s.status === "submitted" ? "Submitted" : "Time ran out"}
                           <span className="block text-[11.5px] text-stone-400">
-                            {s.submittedAt?.toISOString().slice(0, 10)}
+                            {(s.submittedAt ?? s.startedAt)?.toISOString().slice(0, 10)}
                           </span>
                         </>
+                      ) : s.startedAt ? (
+                        <span className="text-amber-700">Sitting now</span>
                       ) : (
-                        <span className="text-stone-400">Draft</span>
+                        <span className="text-stone-400">Not started</span>
                       )}
                     </td>
                     <td className="px-4 py-2.5 tabular-nums text-stone-600">{answered}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-stone-800">
+                      {auto ? (
+                        <>
+                          {auto.got}
+                          <span className="text-stone-400">/{auto.max}</span>
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                     <td className="px-4 py-2.5 text-right tabular-nums text-stone-800">
                       {total === null ? "—" : total}
                     </td>
@@ -278,6 +313,16 @@ export default async function AssessmentReviewListPage({
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${BAND_TONE[band.tone]}`}>
                         {band.label}
                       </span>
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      <Link
+                        href={`/recruitment/assessment/review/${s.id}/sheet`}
+                        className="inline-flex items-center gap-1 text-[11.5px] text-stone-500 hover:text-stone-900"
+                        title="One page for the interviewer"
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                        Sheet
+                      </Link>
                     </td>
                   </tr>
                 ))}

@@ -43,25 +43,43 @@ export type SchemeTicket = {
   blocks: SchemeTicketBlock[];
 };
 
+/**
+ * One determination the application marks itself, with the reason — which is
+ * the part a reviewer actually needs, since the mark is already decided.
+ * `id` is the answer key, so it joins to the stored answer and to `marking.auto`.
+ */
+export type SchemeItem = { id: string; answer: string; why: string };
+
+/**
+ * Every content field is optional because WHICH part carries which shape is the
+ * paper's business, not this type's. In the December 2026 revision: p1 and p4
+ * carry `items`, p2 the gaps, p3 the requests, p5 the single decision. An
+ * earlier revision had them in other slots and a later one may move them again,
+ * so the review screen renders whatever a part happens to have rather than
+ * assuming a part id means a shape.
+ */
 export type SchemePart = {
   title: string;
   weight: number;
   note?: string;
-  /** p1 */
+  /** Fixed-answer determinations, with why each is the answer. */
+  items?: SchemeItem[];
+  /** How to mark the written line that accompanies a set of determinations. */
+  lineNote?: string;
+  /** The planted gaps in the briefing. */
   gaps?: SchemeGap[];
-  /** p1 — marking adjustments where a Part 1 finding also appears in a ticket. */
+  /** Marking adjustments where a finding also appears in a request. */
   leakBullets?: string[];
   ownership?: string;
-  /** p2 — expected lane/action per ticket. */
+  /** Expected lane/action per request. */
   expected?: { id: string; category: string; action: string; tests: string }[];
-  /** p3 */
+  /** The single-decision part. */
   loadBearing?: string;
   history?: string;
   best?: string;
-  /** p4 */
+  /** Retired with the take-home's practical, kept so old notes still render. */
   signals?: { signal: string; means: string }[];
   checks?: string[];
-  /** p5 */
   sections?: { id: string; ref: string; title: string; strong: string; weak: string }[];
   bands: SchemeBand[];
 };

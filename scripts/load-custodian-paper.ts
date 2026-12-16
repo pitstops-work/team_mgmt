@@ -66,8 +66,10 @@ async function main() {
   const keys = allFieldKeys(paper);
   console.log(
     `[load-custodian-paper] ${file}: revised ${paper.revised ?? "—"}, ` +
-      `${paper.tickets.length} requests, ${keys.length} answer fields, ` +
-      `${marking.parts.length} parts out of ${marking.parts.reduce((t, p) => t + p.max, 0)}, sha ${sha}`,
+      `${paper.parts.length} parts, ${keys.length} answer fields, ` +
+      `${marking.parts.reduce((t, p) => t + p.max, 0)} marks ` +
+      `(${marking.auto.reduce((t, a) => t + a.marks, 0)} marked automatically), ` +
+      `${paper.windowMinutes} minutes, sha ${sha}`,
   );
 
   const { default: prisma } = await import("../lib/prisma");
